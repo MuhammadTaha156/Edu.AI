@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Edu.AI — Attendance Management</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#464555",
+            "secondary-container": "#8f8bff",
+            "surface-bright": "#faf8ff",
+            "surface-container": "#eaedff",
+            "surface-container-highest": "#dae2fd",
+            "on-primary-fixed": "#0f0069",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary": "#ffffff",
+            "surface-container-low": "#f2f3ff",
+            "surface-tint": "#4d44e3",
+            "surface-variant": "#dae2fd",
+            "on-primary-container": "#dad7ff",
+            "secondary-fixed-dim": "#c3c0ff",
+            "tertiary": "#7e3000",
+            "primary-fixed": "#e2dfff",
+            "error-container": "#ffdad6",
+            "outline-variant": "#c7c4d8",
+            "primary-fixed-dim": "#c3c0ff",
+            "tertiary-fixed-dim": "#ffb695",
+            "surface-container-high": "#e2e7ff",
+            "on-secondary-container": "#231791",
+            "outline": "#777587",
+            "on-tertiary-fixed": "#351000",
+            "on-error-container": "#93000a",
+            "background": "#faf8ff",
+            "on-error": "#ffffff",
+            "on-primary": "#ffffff",
+            "inverse-primary": "#c3c0ff",
+            "on-tertiary": "#ffffff",
+            "on-surface": "#131b2e",
+            "on-background": "#131b2e",
+            "tertiary-container": "#a44100",
+            "primary": "#3525cd",
+            "on-secondary-fixed": "#0f0069",
+            "error": "#ba1a1a",
+            "secondary-fixed": "#e2dfff",
+            "on-primary-fixed-variant": "#3323cc",
+            "on-secondary-fixed-variant": "#3b35a7",
+            "on-tertiary-fixed-variant": "#7b2f00",
+            "secondary": "#544fc0",
+            "inverse-surface": "#283044",
+            "on-tertiary-container": "#ffd2be",
+            "surface": "#faf8ff",
+            "tertiary-fixed": "#ffdbcc",
+            "surface-dim": "#d2d9f4",
+            "inverse-on-surface": "#eef0ff",
+            "primary-container": "#4f46e5"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "space-xl": "2rem",
+            "gutter": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "title-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      font-size: 20px;
+      line-height: 1;
+      user-select: none;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    #sidebar.collapsed {
+      width: 64px;
+    }
+    #sidebar.collapsed .sidebar-label,
+    #sidebar.collapsed .sidebar-header-text {
+      display: none;
+    }
+    #sidebar.collapsed .sidebar-nav-item {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<div class="flex min-h-screen w-full">
+<!-- Collapsible Left Sidebar -->
+<aside class="hidden md:flex flex-col justify-between h-screen sticky top-0 left-0 w-60 bg-surface-container-lowest dark:bg-inverse-surface border-r border-outline-variant dark:border-outline py-space-md px-space-sm transition-all duration-200 z-30 shrink-0" id="sidebar">
+<div class="flex flex-col gap-space-md overflow-y-auto">
+<!-- Brand Header -->
+<div class="flex items-center justify-between px-space-sm py-space-xs">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined" data-icon="school">school</span>
+</div>
+<div class="sidebar-header-text flex flex-col">
+<span class="text-headline-sm font-headline-sm text-on-surface dark:text-inverse-on-surface tracking-tight">Edu.AI</span>
+<span class="text-label-md font-label-md text-on-surface-variant">Academic Analytics</span>
+</div>
+</div>
+<button aria-label="Toggle sidebar" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" id="sidebarToggle" type="button">
+<span class="material-symbols-outlined" data-icon="menu_open">menu_open</span>
+</button>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+<a class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="dashboard">dashboard</span>
+<span class="sidebar-label truncate">Dashboard</span>
+</a>
+<a class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="school">school</span>
+<span class="sidebar-label truncate">Students</span>
+</a>
+<a class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="class">class</span>
+<span class="sidebar-label truncate">Classes</span>
+</a>
+<!-- Active Navigation Item: Attendance -->
+<a aria-current="page" class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-r-lg text-label-lg font-label-lg text-primary dark:text-inverse-primary font-semibold border-l-2 border-primary dark:border-inverse-primary bg-surface-container-low transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="fact_check">fact_check</span>
+<span class="sidebar-label truncate">Attendance</span>
+</a>
+<a class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="assignment">assignment</span>
+<span class="sidebar-label truncate">Assignments</span>
+</a>
+<a class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="quiz">quiz</span>
+<span class="sidebar-label truncate">Examinations</span>
+</a>
+<a class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="analytics">analytics</span>
+<span class="sidebar-label truncate">Performance Analytics</span>
+</a>
+<a class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="psychology">psychology</span>
+<span class="sidebar-label truncate">ML Predictions</span>
+</a>
+<a class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="warning">warning</span>
+<span class="sidebar-label truncate">At-Risk Students</span>
+</a>
+<a class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="assessment">assessment</span>
+<span class="sidebar-label truncate">Reports</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Settings Link -->
+<div class="pt-space-sm border-t border-outline-variant">
+<a class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="settings">settings</span>
+<span class="sidebar-label truncate">Settings</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Shell -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-20 bg-surface-container-lowest dark:bg-inverse-surface shadow-sm dark:shadow-none flex justify-between items-center w-full px-space-lg py-space-sm">
+<div class="flex items-center gap-space-md">
+<div class="flex flex-col">
+<nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-label-md font-label-md text-on-surface-variant">
+<a class="hover:text-on-surface transition-colors duration-150" href="#">Home</a>
+<span>/</span>
+<span class="text-on-surface font-medium">Attendance</span>
+</nav>
+<h1 class="text-title-lg font-title-lg text-on-surface font-bold tracking-tight">Attendance Management</h1>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<!-- Search Bar -->
+<div class="hidden sm:flex items-center relative">
+<span class="material-symbols-outlined absolute left-3 text-on-surface-variant pointer-events-none" data-icon="search">search</span>
+<input class="h-9 w-56 lg:w-64 pl-9 pr-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-all duration-150" id="studentSearch" placeholder="Search student or ID..." type="text"/>
+</div>
+<button aria-label="Notifications" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150 relative" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"></span>
+</button>
+<button aria-label="Help" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+</button>
+<div class="pl-space-xs border-l border-outline-variant flex items-center gap-2">
+<img class="w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="A clean, minimalist corporate headshot portrait of an academic advisor in smart casual attire against a soft neutral light-gray studio background, illuminated by even natural lighting, matching a modern enterprise SaaS light-mode aesthetic with crisp clarity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJWLcjcipyyZ70vFupidsgttpTbHxFOUgtx2OLTH0FlZIL_zzJ0goaxGZp3ySU-2grSO69-vbU3lLIglWDa7DKVlFXXfL2nK4AzEDwdkSoTBA9FdkaikXtfoOX7XxJcMiE5rZHKwcNjIPz18-SlGOQhy_manPpOxv7ivN-cT1KgSwwBVmkQW0fG_PKY1b3xFwk8WTRDyVPwfSZMoCcuQ6exMXx3VVgqS8YaE4pITFs"/>
+</div>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 p-space-md md:p-space-lg flex flex-col gap-space-lg max-w-[1440px] w-full mx-auto">
+<!-- Top Filter Bar -->
+<section aria-label="Attendance Filters" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md shadow-sm flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md flex-1">
+<!-- Select Class -->
+<div class="flex flex-col gap-1.5">
+<label class="text-label-md font-label-md text-on-surface-variant" for="classSelect">Select Class</label>
+<select class="h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" id="classSelect">
+<option selected="" value="CS-301">CS-301 (B.Tech CSE - Sem 5)</option>
+<option value="CS-204">CS-204 (B.Tech CSE - Sem 3)</option>
+<option value="AI-402">AI-402 (B.Tech AI &amp; ML - Sem 7)</option>
+</select>
+</div>
+<!-- Select Subject -->
+<div class="flex flex-col gap-1.5">
+<label class="text-label-md font-label-md text-on-surface-variant" for="subjectSelect">Select Subject</label>
+<select class="h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" id="subjectSelect">
+<option selected="" value="Data Structures">Data Structures</option>
+<option value="Operating Systems">Operating Systems</option>
+<option value="Database Management">Database Management</option>
+</select>
+</div>
+<!-- Select Date -->
+<div class="flex flex-col gap-1.5">
+<label class="text-label-md font-label-md text-on-surface-variant" for="datePicker">Select Date</label>
+<input class="h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 tabular-nums" id="datePicker" type="date" value="2025-02-24"/>
+</div>
+</div>
+<!-- Primary Action -->
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="h-10 px-5 rounded-lg bg-primary-container hover:bg-primary text-on-primary text-label-lg font-label-lg inline-flex items-center justify-center gap-2 transition-colors duration-150 shadow-sm" id="saveAttendanceBtn" type="button">
+<span class="material-symbols-outlined" data-icon="save">save</span>
+<span>Save Attendance</span>
+</button>
+</div>
+</section>
+<!-- 3 Compact Summary Cards -->
+<section aria-label="Attendance Summary" class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Card 1: Today's Attendance % -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md shadow-sm flex items-center justify-between">
+<div class="flex flex-col gap-1">
+<span class="text-label-md font-label-md text-on-surface-variant">Today's Attendance %</span>
+<div class="flex items-baseline gap-2">
+<span class="text-headline-md font-headline-md text-on-surface tabular-nums" id="todayAttendancePct">87.5%</span>
+<span class="text-label-md font-label-md px-2 py-0.5 rounded-full bg-surface-container-low text-primary">+2.1% vs avg</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container-low text-primary flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="fact_check">fact_check</span>
+</div>
+</div>
+<!-- Card 2: Low-Attendance Alerts -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md shadow-sm flex items-center justify-between">
+<div class="flex flex-col gap-1">
+<span class="text-label-md font-label-md text-on-surface-variant">Low-Attendance Alerts</span>
+<div class="flex items-baseline gap-2">
+<span class="text-headline-md font-headline-md text-on-surface tabular-nums">3 Students</span>
+<span class="text-label-md font-label-md px-2 py-0.5 rounded-full bg-error-container text-on-error-container">&lt; 75% threshold</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-error-container text-on-error-container flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="warning">warning</span>
+</div>
+</div>
+<!-- Card 3: Monthly Trend Sparkline -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md shadow-sm flex items-center justify-between gap-4">
+<div class="flex flex-col gap-1">
+<span class="text-label-md font-label-md text-on-surface-variant">Monthly Trend</span>
+<div class="flex items-baseline gap-2">
+<span class="text-headline-md font-headline-md text-on-surface tabular-nums">90.2%</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">30-day avg</span>
+</div>
+</div>
+<div aria-label="Monthly attendance trend sparkline" class="w-28 h-12 shrink-0">
+<svg class="w-full h-full overflow-visible" viewbox="0 0 112 48">
+<polyline fill="none" points="2,34 18,30 34,32 50,22 66,25 82,16 98,18 110,10" stroke="#4f46e5" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></polyline>
+<circle cx="110" cy="10" fill="#4f46e5" r="3"></circle>
+</svg>
+</div>
+</div>
+</section>
+<!-- Main Attendance Table -->
+<section aria-label="Student Attendance Roster" class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+<!-- Table Toolbar -->
+<div class="px-space-md py-3.5 border-b border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div class="flex items-center gap-2">
+<h2 class="text-title-md font-title-md text-on-surface">Class Roster</h2>
+<span class="text-label-md font-label-md px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant tabular-nums">8 Students</span>
+</div>
+<button class="h-9 px-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant hover:bg-surface-container-low text-on-surface text-label-lg font-label-lg inline-flex items-center gap-1.5 transition-colors duration-150 self-start sm:self-auto" id="markAllPresentBtn" type="button">
+<span class="material-symbols-outlined text-primary" data-icon="done_all">done_all</span>
+<span>Mark All Present</span>
+</button>
+</div>
+<!-- Responsive Table Wrapper -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="py-3 px-space-md text-label-sm font-label-sm uppercase text-on-surface-variant" scope="col">Student ID</th>
+<th class="py-3 px-space-md text-label-sm font-label-sm uppercase text-on-surface-variant" scope="col">Student Name</th>
+<th class="py-3 px-space-md text-label-sm font-label-sm uppercase text-on-surface-variant" scope="col">Current Attendance %</th>
+<th class="py-3 px-space-md text-label-sm font-label-sm uppercase text-on-surface-variant text-right" scope="col">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant" id="attendanceTableBody">
+<!-- Row 1 -->
+<tr class="student-row hover:bg-surface-container-low/60 transition-colors duration-150" data-id="cs2101" data-name="aarav sharma">
+<td class="py-3.5 px-space-md text-body-md font-body-md text-on-surface-variant tabular-nums">CS-2101</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary-fixed text-on-primary-fixed text-label-md font-label-md flex items-center justify-center shrink-0">AS</div>
+<span class="text-body-md font-body-md font-medium text-on-surface">Aarav Sharma</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-3">
+<span class="text-body-md font-body-md font-medium text-on-surface tabular-nums w-12">94.2%</span>
+<div class="w-24 h-1.5 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 94.2%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div aria-label="Attendance status for Aarav Sharma" class="inline-flex rounded-lg border border-outline-variant p-0.5 bg-surface-container-low" role="group">
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md bg-primary-container text-on-primary transition-colors duration-150" data-status="Present" type="button">Present</button>
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-status="Absent" type="button">Absent</button>
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-status="Leave" type="button">Leave</button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="student-row hover:bg-surface-container-low/60 transition-colors duration-150" data-id="cs2102" data-name="maya patel">
+<td class="py-3.5 px-space-md text-body-md font-body-md text-on-surface-variant tabular-nums">CS-2102</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-secondary-fixed text-on-secondary-fixed text-label-md font-label-md flex items-center justify-center shrink-0">MP</div>
+<span class="text-body-md font-body-md font-medium text-on-surface">Maya Patel</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-3">
+<span class="text-body-md font-body-md font-medium text-on-surface tabular-nums w-12">91.0%</span>
+<div class="w-24 h-1.5 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 91%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div aria-label="Attendance status for Maya Patel" class="inline-flex rounded-lg border border-outline-variant p-0.5 bg-surface-container-low" role="group">
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md bg-primary-container text-on-primary transition-colors duration-150" data-status="Present" type="button">Present</button>
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-status="Absent" type="button">Absent</button>
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-status="Leave" type="button">Leave</button>
+</div>
+</td>
+</tr>
+<!-- Row 3 (Low attendance) -->
+<tr class="student-row hover:bg-surface-container-low/60 transition-colors duration-150" data-id="cs2103" data-name="liam o'connor">
+<td class="py-3.5 px-space-md text-body-md font-body-md text-on-surface-variant tabular-nums">CS-2103</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-error-container text-on-error-container text-label-md font-label-md flex items-center justify-center shrink-0">LO</div>
+<span class="text-body-md font-body-md font-medium text-on-surface">Liam O'Connor</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-3">
+<span class="text-body-md font-body-md font-medium text-error tabular-nums w-12">68.5%</span>
+<div class="w-24 h-1.5 rounded-full bg-error-container overflow-hidden">
+<div class="h-full bg-error rounded-full" style="width: 68.5%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div aria-label="Attendance status for Liam O'Connor" class="inline-flex rounded-lg border border-outline-variant p-0.5 bg-surface-container-low" role="group">
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-status="Present" type="button">Present</button>
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md bg-error text-on-error transition-colors duration-150" data-status="Absent" type="button">Absent</button>
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-status="Leave" type="button">Leave</button>
+</div>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="student-row hover:bg-surface-container-low/60 transition-colors duration-150" data-id="cs2104" data-name="sophia chen">
+<td class="py-3.5 px-space-md text-body-md font-body-md text-on-surface-variant tabular-nums">CS-2104</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary-fixed text-on-primary-fixed text-label-md font-label-md flex items-center justify-center shrink-0">SC</div>
+<span class="text-body-md font-body-md font-medium text-on-surface">Sophia Chen</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-3">
+<span class="text-body-md font-body-md font-medium text-on-surface tabular-nums w-12">96.8%</span>
+<div class="w-24 h-1.5 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 96.8%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div aria-label="Attendance status for Sophia Chen" class="inline-flex rounded-lg border border-outline-variant p-0.5 bg-surface-container-low" role="group">
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md bg-primary-container text-on-primary transition-colors duration-150" data-status="Present" type="button">Present</button>
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-status="Absent" type="button">Absent</button>
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-status="Leave" type="button">Leave</button>
+</div>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="student-row hover:bg-surface-container-low/60 transition-colors duration-150" data-id="cs2105" data-name="noah williams">
+<td class="py-3.5 px-space-md text-body-md font-body-md text-on-surface-variant tabular-nums">CS-2105</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-tertiary-fixed text-on-tertiary-fixed text-label-md font-label-md flex items-center justify-center shrink-0">NW</div>
+<span class="text-body-md font-body-md font-medium text-on-surface">Noah Williams</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-3">
+<span class="text-body-md font-body-md font-medium text-on-surface tabular-nums w-12">84.0%</span>
+<div class="w-24 h-1.5 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 84%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div aria-label="Attendance status for Noah Williams" class="inline-flex rounded-lg border border-outline-variant p-0.5 bg-surface-container-low" role="group">
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-status="Present" type="button">Present</button>
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-status="Absent" type="button">Absent</button>
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md bg-tertiary-container text-on-tertiary transition-colors duration-150" data-status="Leave" type="button">Leave</button>
+</div>
+</td>
+</tr>
+<!-- Row 6 (Low attendance) -->
+<tr class="student-row hover:bg-surface-container-low/60 transition-colors duration-150" data-id="cs2106" data-name="elena rostova">
+<td class="py-3.5 px-space-md text-body-md font-body-md text-on-surface-variant tabular-nums">CS-2106</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-error-container text-on-error-container text-label-md font-label-md flex items-center justify-center shrink-0">ER</div>
+<span class="text-body-md font-body-md font-medium text-on-surface">Elena Rostova</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-3">
+<span class="text-body-md font-body-md font-medium text-error tabular-nums w-12">71.2%</span>
+<div class="w-24 h-1.5 rounded-full bg-error-container overflow-hidden">
+<div class="h-full bg-error rounded-full" style="width: 71.2%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div aria-label="Attendance status for Elena Rostova" class="inline-flex rounded-lg border border-outline-variant p-0.5 bg-surface-container-low" role="group">
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md bg-primary-container text-on-primary transition-colors duration-150" data-status="Present" type="button">Present</button>
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-status="Absent" type="button">Absent</button>
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-status="Leave" type="button">Leave</button>
+</div>
+</td>
+</tr>
+<!-- Row 7 -->
+<tr class="student-row hover:bg-surface-container-low/60 transition-colors duration-150" data-id="cs2107" data-name="daniel kim">
+<td class="py-3.5 px-space-md text-body-md font-body-md text-on-surface-variant tabular-nums">CS-2107</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary-fixed text-on-primary-fixed text-label-md font-label-md flex items-center justify-center shrink-0">DK</div>
+<span class="text-body-md font-body-md font-medium text-on-surface">Daniel Kim</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-3">
+<span class="text-body-md font-body-md font-medium text-on-surface tabular-nums w-12">89.5%</span>
+<div class="w-24 h-1.5 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 89.5%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div aria-label="Attendance status for Daniel Kim" class="inline-flex rounded-lg border border-outline-variant p-0.5 bg-surface-container-low" role="group">
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md bg-primary-container text-on-primary transition-colors duration-150" data-status="Present" type="button">Present</button>
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-status="Absent" type="button">Absent</button>
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-status="Leave" type="button">Leave</button>
+</div>
+</td>
+</tr>
+<!-- Row 8 (Low attendance) -->
+<tr class="student-row hover:bg-surface-container-low/60 transition-colors duration-150" data-id="cs2108" data-name="zara al-mansoor">
+<td class="py-3.5 px-space-md text-body-md font-body-md text-on-surface-variant tabular-nums">CS-2108</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-error-container text-on-error-container text-label-md font-label-md flex items-center justify-center shrink-0">ZA</div>
+<span class="text-body-md font-body-md font-medium text-on-surface">Zara Al-Mansoor</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-3">
+<span class="text-body-md font-body-md font-medium text-error tabular-nums w-12">73.8%</span>
+<div class="w-24 h-1.5 rounded-full bg-error-container overflow-hidden">
+<div class="h-full bg-error rounded-full" style="width: 73.8%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div aria-label="Attendance status for Zara Al-Mansoor" class="inline-flex rounded-lg border border-outline-variant p-0.5 bg-surface-container-low" role="group">
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md bg-primary-container text-on-primary transition-colors duration-150" data-status="Present" type="button">Present</button>
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-status="Absent" type="button">Absent</button>
+<button class="status-btn px-3 py-1 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-status="Leave" type="button">Leave</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</div>
+<!-- Save Confirmation Toast -->
+<div class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-inverse-surface text-inverse-on-surface shadow-lg text-body-md font-body-md" id="toast">
+<span class="material-symbols-outlined text-inverse-primary" data-icon="check_circle">check_circle</span>
+<span>Attendance saved for CS-301 — Data Structures.</span>
+</div>
+<script>
+    const sidebar = document.getElementById('sidebar');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    if (sidebarToggle && sidebar) {
+      sidebarToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('collapsed');
+      });
+    }
+
+    function setButtonState(group, selectedStatus) {
+      const buttons = group.querySelectorAll('.status-btn');
+      buttons.forEach((btn) => {
+        btn.className = 'status-btn px-3 py-1 rounded-md text-label-md font-label-md transition-colors duration-150';
+        const status = btn.getAttribute('data-status');
+        if (status === selectedStatus) {
+          if (status === 'Present') {
+            btn.classList.add('bg-primary-container', 'text-on-primary');
+          } else if (status === 'Absent') {
+            btn.classList.add('bg-error', 'text-on-error');
+          } else {
+            btn.classList.add('bg-tertiary-container', 'text-on-tertiary');
+          }
+        } else {
+          btn.classList.add('text-on-surface-variant', 'hover:text-on-surface');
+        }
+      });
+    }
+
+    function updateTodayPercentage() {
+      const rows = document.querySelectorAll('.student-row');
+      let presentCount = 0;
+      rows.forEach((row) => {
+        const activePresent = row.querySelector('.status-btn[data-status="Present"].bg-primary-container');
+        if (activePresent) presentCount++;
+      });
+      const pct = ((presentCount / rows.length) * 100).toFixed(1);
+      const pctEl = document.getElementById('todayAttendancePct');
+      if (pctEl) pctEl.textContent = pct + '%';
+    }
+
+    document.querySelectorAll('.status-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const group = btn.closest('[role="group"]');
+        setButtonState(group, btn.getAttribute('data-status'));
+        updateTodayPercentage();
+      });
+    });
+
+    const markAllPresentBtn = document.getElementById('markAllPresentBtn');
+    if (markAllPresentBtn) {
+      markAllPresentBtn.addEventListener('click', () => {
+        document.querySelectorAll('[role="group"]').forEach((group) => {
+          setButtonState(group, 'Present');
+        });
+        updateTodayPercentage();
+      });
+    }
+
+    const studentSearch = document.getElementById('studentSearch');
+    if (studentSearch) {
+      studentSearch.addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        document.querySelectorAll('.student-row').forEach((row) => {
+          const name = row.getAttribute('data-name') || '';
+          const id = row.getAttribute('data-id') || '';
+          row.style.display = name.includes(q) || id.includes(q) ? '' : 'none';
+        });
+      });
+    }
+
+    const saveBtn = document.getElementById('saveAttendanceBtn');
+    const toast = document.getElementById('toast');
+    if (saveBtn && toast) {
+      saveBtn.addEventListener('click', () => {
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 3000);
+      });
+    }
+  </script>
+</body></html>

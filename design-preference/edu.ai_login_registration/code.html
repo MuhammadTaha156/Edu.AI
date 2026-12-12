@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Edu.AI — Sign In &amp; Registration</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#464555",
+            "secondary-container": "#8f8bff",
+            "surface-bright": "#faf8ff",
+            "surface-container": "#eaedff",
+            "surface-container-highest": "#dae2fd",
+            "on-primary-fixed": "#0f0069",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary": "#ffffff",
+            "surface-container-low": "#f2f3ff",
+            "surface-tint": "#4d44e3",
+            "surface-variant": "#dae2fd",
+            "on-primary-container": "#dad7ff",
+            "secondary-fixed-dim": "#c3c0ff",
+            "tertiary": "#7e3000",
+            "primary-fixed": "#e2dfff",
+            "error-container": "#ffdad6",
+            "outline-variant": "#c7c4d8",
+            "primary-fixed-dim": "#c3c0ff",
+            "tertiary-fixed-dim": "#ffb695",
+            "surface-container-high": "#e2e7ff",
+            "on-secondary-container": "#231791",
+            "outline": "#777587",
+            "on-tertiary-fixed": "#351000",
+            "on-error-container": "#93000a",
+            "background": "#faf8ff",
+            "on-error": "#ffffff",
+            "on-primary": "#ffffff",
+            "inverse-primary": "#c3c0ff",
+            "on-tertiary": "#ffffff",
+            "on-surface": "#131b2e",
+            "on-background": "#131b2e",
+            "tertiary-container": "#a44100",
+            "primary": "#3525cd",
+            "on-secondary-fixed": "#0f0069",
+            "error": "#ba1a1a",
+            "secondary-fixed": "#e2dfff",
+            "on-primary-fixed-variant": "#3323cc",
+            "on-secondary-fixed-variant": "#3b35a7",
+            "on-tertiary-fixed-variant": "#7b2f00",
+            "secondary": "#544fc0",
+            "inverse-surface": "#283044",
+            "on-tertiary-container": "#ffd2be",
+            "surface": "#faf8ff",
+            "tertiary-fixed": "#ffdbcc",
+            "surface-dim": "#d2d9f4",
+            "inverse-on-surface": "#eef0ff",
+            "primary-container": "#4f46e5"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "space-xl": "2rem",
+            "gutter": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "title-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased min-h-screen flex flex-col lg:flex-row">
+<!-- Left Panel: Brand Showcase -->
+<aside class="w-full lg:w-1/2 bg-surface-container-low border-b lg:border-b-0 lg:border-r border-outline-variant flex flex-col justify-between p-space-lg lg:p-space-xl">
+<div class="max-w-lg mx-auto lg:mx-0 w-full flex flex-col justify-between h-full gap-space-xl">
+<!-- Brand Header -->
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[20px]">school</span>
+</div>
+<span class="font-title-lg text-title-lg text-on-surface tracking-tight font-bold">Edu.AI</span>
+</div>
+<!-- Main Value Proposition -->
+<div class="space-y-space-lg my-auto py-space-lg">
+<div class="space-y-space-md">
+<div class="inline-flex items-center gap-space-xs px-space-sm py-space-xs rounded-full bg-surface-container-lowest border border-outline-variant text-primary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+<span>Academic Intelligence Platform</span>
+</div>
+<h1 class="font-headline-lg-mobile lg:font-headline-lg text-headline-lg-mobile lg:text-headline-lg text-on-surface">
+            AI-Powered Student Performance Prediction &amp; Academic Analytics
+          </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+            Empowering advisors, faculty, and institutional leaders with early intervention insights and real-time cohort visibility.
+          </p>
+</div>
+<!-- 3 Crisp Feature Highlights -->
+<div class="space-y-space-md pt-space-md">
+<!-- Feature 1 -->
+<div class="flex items-start gap-space-md p-space-md rounded-xl bg-surface-container-lowest border border-outline-variant shadow-sm">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low text-primary flex items-center justify-center shrink-0 border border-outline-variant">
+<span class="material-symbols-outlined text-[20px]">psychology</span>
+</div>
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Predictive ML Insights</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
+                Forecast term outcomes and grade trajectories using validated institutional machine learning models.
+              </p>
+</div>
+</div>
+<!-- Feature 2 -->
+<div class="flex items-start gap-space-md p-space-md rounded-xl bg-surface-container-lowest border border-outline-variant shadow-sm">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low text-primary flex items-center justify-center shrink-0 border border-outline-variant">
+<span class="material-symbols-outlined text-[20px]">fact_check</span>
+</div>
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Real-time Attendance &amp; Exam Tracking</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
+                Monitor live attendance patterns, assignment submissions, and examination benchmarks in one unified workspace.
+              </p>
+</div>
+</div>
+<!-- Feature 3 -->
+<div class="flex items-start gap-space-md p-space-md rounded-xl bg-surface-container-lowest border border-outline-variant shadow-sm">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low text-primary flex items-center justify-center shrink-0 border border-outline-variant">
+<span class="material-symbols-outlined text-[20px]">warning</span>
+</div>
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Explainable Early Warning Indicators</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
+                Surface transparent risk factors for at-risk students so advisors can intervene with confidence.
+              </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Note -->
+<div class="flex items-center justify-between pt-space-md border-t border-outline-variant text-on-surface-variant font-label-md text-label-md">
+<span>© 2025 Edu.AI Institutional Systems</span>
+<span>SOC2 Type II &amp; FERPA Compliant</span>
+</div>
+</div>
+</aside>
+<!-- Right Panel: Authentication Card -->
+<main class="w-full lg:w-1/2 bg-surface flex items-center justify-center p-space-lg lg:p-space-xl">
+<div class="w-full max-w-md bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm p-space-lg lg:p-space-xl">
+<!-- Tab Switcher -->
+<div aria-label="Authentication mode" class="flex border-b border-outline-variant mb-space-lg" role="tablist">
+<button aria-controls="panel-signin" aria-selected="true" class="flex-1 pb-space-sm text-center font-label-lg text-label-lg border-b-2 border-primary-container text-primary transition-colors duration-150" id="tab-signin" role="tab" type="button">
+          Sign In
+        </button>
+<button aria-controls="panel-register" aria-selected="false" class="flex-1 pb-space-sm text-center font-label-lg text-label-lg border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-colors duration-150" id="tab-register" role="tab" type="button">
+          Register
+        </button>
+</div>
+<!-- Sign In Form -->
+<form aria-labelledby="tab-signin" class="space-y-space-md" id="panel-signin" onsubmit="handleAuthSubmit(event, 'Sign In')" role="tabpanel">
+<div class="space-y-space-xs mb-space-md">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Welcome back</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Enter your institutional credentials to access your dashboard.</p>
+</div>
+<!-- Email -->
+<div class="space-y-space-xs">
+<label class="block font-label-md text-label-md text-on-surface" for="signin-email">Email</label>
+<input class="w-full h-10 px-space-sm rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-colors" id="signin-email" placeholder="name@institution.edu" required="" type="email"/>
+</div>
+<!-- Password -->
+<div class="space-y-space-xs">
+<div class="flex items-center justify-between">
+<label class="block font-label-md text-label-md text-on-surface" for="signin-password">Password</label>
+<a class="font-label-md text-label-md text-primary hover:underline" href="#">Forgot password?</a>
+</div>
+<div class="relative">
+<input class="w-full h-10 pl-space-sm pr-10 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-colors" id="signin-password" placeholder="Enter your password" required="" type="password"/>
+<button aria-label="Toggle password visibility" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface p-1" onclick="togglePassword('signin-password', this)" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</div>
+</div>
+<!-- Remember Me -->
+<div class="flex items-center justify-between pt-space-xs">
+<label class="inline-flex items-center gap-space-sm cursor-pointer">
+<input class="w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-primary-container/20" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Remember me</span>
+</label>
+</div>
+<!-- Submit Button -->
+<button class="w-full h-10 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg transition-colors duration-150 flex items-center justify-center gap-space-xs mt-space-sm" type="submit">
+<span>Sign In</span>
+</button>
+</form>
+<!-- Register Form (Hidden by default) -->
+<form aria-labelledby="tab-register" class="space-y-space-md hidden" id="panel-register" onsubmit="handleAuthSubmit(event, 'Register')" role="tabpanel">
+<div class="space-y-space-xs mb-space-md">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Create an account</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Register with your academic email to get started.</p>
+</div>
+<!-- Full Name -->
+<div class="space-y-space-xs">
+<label class="block font-label-md text-label-md text-on-surface" for="register-name">Full Name</label>
+<input class="w-full h-10 px-space-sm rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-colors" id="register-name" placeholder="Dr. Elena Vance" required="" type="text"/>
+</div>
+<!-- Email -->
+<div class="space-y-space-xs">
+<label class="block font-label-md text-label-md text-on-surface" for="register-email">Email</label>
+<input class="w-full h-10 px-space-sm rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-colors" id="register-email" placeholder="name@institution.edu" required="" type="email"/>
+</div>
+<!-- Password -->
+<div class="space-y-space-xs">
+<label class="block font-label-md text-label-md text-on-surface" for="register-password">Password</label>
+<div class="relative">
+<input class="w-full h-10 pl-space-sm pr-10 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-colors" id="register-password" placeholder="Create a password" required="" type="password"/>
+<button aria-label="Toggle password visibility" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface p-1" onclick="togglePassword('register-password', this)" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</div>
+</div>
+<!-- Confirm Password -->
+<div class="space-y-space-xs">
+<label class="block font-label-md text-label-md text-on-surface" for="register-confirm-password">Confirm Password</label>
+<input class="w-full h-10 px-space-sm rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-colors" id="register-confirm-password" placeholder="Re-enter your password" required="" type="password"/>
+</div>
+<!-- Role Selector -->
+<div class="space-y-space-xs">
+<label class="block font-label-md text-label-md text-on-surface" for="register-role">Role</label>
+<select class="w-full h-10 px-space-sm rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-colors" id="register-role" required="">
+<option value="student">Student</option>
+<option value="teacher">Teacher</option>
+</select>
+<div class="flex items-start gap-space-xs pt-space-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] shrink-0 mt-0.5">info</span>
+<p class="font-body-sm text-body-sm">Administrator accounts are provisioned by institution IT</p>
+</div>
+</div>
+<!-- Submit Button -->
+<button class="w-full h-10 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg transition-colors duration-150 flex items-center justify-center gap-space-xs mt-space-sm" type="submit">
+<span>Create Account</span>
+</button>
+</form>
+<!-- Subtle Status Feedback Banner -->
+<div class="hidden mt-space-md p-space-sm rounded-lg bg-surface-container-low border border-outline-variant text-on-surface font-body-sm text-body-sm flex items-center gap-space-xs" id="auth-feedback">
+<span class="material-symbols-outlined text-[18px] text-primary">check_circle</span>
+<span id="auth-feedback-text"></span>
+</div>
+</div>
+</main>
+<script>
+    const tabSignIn = document.getElementById('tab-signin');
+    const tabRegister = document.getElementById('tab-register');
+    const panelSignIn = document.getElementById('panel-signin');
+    const panelRegister = document.getElementById('panel-register');
+    const feedback = document.getElementById('auth-feedback');
+    const feedbackText = document.getElementById('auth-feedback-text');
+
+    function switchTab(mode) {
+      feedback.classList.add('hidden');
+      if (mode === 'signin') {
+        tabSignIn.setAttribute('aria-selected', 'true');
+        tabRegister.setAttribute('aria-selected', 'false');
+        tabSignIn.classList.add('border-primary-container', 'text-primary');
+        tabSignIn.classList.remove('border-transparent', 'text-on-surface-variant');
+        tabRegister.classList.add('border-transparent', 'text-on-surface-variant');
+        tabRegister.classList.remove('border-primary-container', 'text-primary');
+        panelSignIn.classList.remove('hidden');
+        panelRegister.classList.add('hidden');
+      } else {
+        tabRegister.setAttribute('aria-selected', 'true');
+        tabSignIn.setAttribute('aria-selected', 'false');
+        tabRegister.classList.add('border-primary-container', 'text-primary');
+        tabRegister.classList.remove('border-transparent', 'text-on-surface-variant');
+        tabSignIn.classList.add('border-transparent', 'text-on-surface-variant');
+        tabSignIn.classList.remove('border-primary-container', 'text-primary');
+        panelRegister.classList.remove('hidden');
+        panelSignIn.classList.add('hidden');
+      }
+    }
+
+    tabSignIn.addEventListener('click', () => switchTab('signin'));
+    tabRegister.addEventListener('click', () => switchTab('register'));
+
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector('.material-symbols-outlined');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+
+    function handleAuthSubmit(event, action) {
+      event.preventDefault();
+      feedbackText.textContent = action === 'Sign In'
+        ? 'Signing in to Edu.AI...'
+        : 'Account registration submitted. Please check your institutional email.';
+      feedback.classList.remove('hidden');
+    }
+  </script>
+</body></html>

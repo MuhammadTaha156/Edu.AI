@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Edu.AI — ML Performance Prediction &amp; Explainable AI</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#464555",
+            "secondary-container": "#8f8bff",
+            "surface-bright": "#faf8ff",
+            "surface-container": "#eaedff",
+            "surface-container-highest": "#dae2fd",
+            "on-primary-fixed": "#0f0069",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary": "#ffffff",
+            "surface-container-low": "#f2f3ff",
+            "surface-tint": "#4d44e3",
+            "surface-variant": "#dae2fd",
+            "on-primary-container": "#dad7ff",
+            "secondary-fixed-dim": "#c3c0ff",
+            "tertiary": "#7e3000",
+            "primary-fixed": "#e2dfff",
+            "error-container": "#ffdad6",
+            "outline-variant": "#c7c4d8",
+            "primary-fixed-dim": "#c3c0ff",
+            "tertiary-fixed-dim": "#ffb695",
+            "surface-container-high": "#e2e7ff",
+            "on-secondary-container": "#231791",
+            "outline": "#777587",
+            "on-tertiary-fixed": "#351000",
+            "on-error-container": "#93000a",
+            "background": "#faf8ff",
+            "on-error": "#ffffff",
+            "on-primary": "#ffffff",
+            "inverse-primary": "#c3c0ff",
+            "on-tertiary": "#ffffff",
+            "on-surface": "#131b2e",
+            "on-background": "#131b2e",
+            "tertiary-container": "#a44100",
+            "primary": "#3525cd",
+            "on-secondary-fixed": "#0f0069",
+            "error": "#ba1a1a",
+            "secondary-fixed": "#e2dfff",
+            "on-primary-fixed-variant": "#3323cc",
+            "on-secondary-fixed-variant": "#3b35a7",
+            "on-tertiary-fixed-variant": "#7b2f00",
+            "secondary": "#544fc0",
+            "inverse-surface": "#283044",
+            "on-tertiary-container": "#ffd2be",
+            "surface": "#faf8ff",
+            "tertiary-fixed": "#ffdbcc",
+            "surface-dim": "#d2d9f4",
+            "inverse-on-surface": "#eef0ff",
+            "primary-container": "#4f46e5"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "space-xl": "2rem",
+            "gutter": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "title-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #4f46e5;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased">
+<div class="flex min-h-screen">
+<!-- Collapsible Left SideNavBar -->
+<aside class="hidden lg:flex flex-col justify-between h-screen sticky top-0 left-0 w-60 bg-surface-container-lowest border-r border-outline-variant py-space-md px-space-sm transition-all duration-150 shrink-0 z-30" id="sidebar">
+<div class="flex flex-col gap-space-md overflow-y-auto">
+<!-- Brand Header -->
+<div class="flex items-center justify-between px-space-sm py-space-xs">
+<div class="flex items-center gap-space-sm overflow-hidden">
+<div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">psychology</span>
+</div>
+<div class="sidebar-text flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Edu.AI</span>
+<span class="font-label-md text-label-md text-on-surface-variant truncate">Academic Analytics</span>
+</div>
+</div>
+<button aria-label="Toggle sidebar" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" id="collapse-btn" type="button">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+</div>
+<!-- Navigation Items -->
+<nav aria-label="Main Navigation" class="flex flex-col gap-1">
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0">dashboard</span>
+<span class="sidebar-text truncate">Dashboard</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0">school</span>
+<span class="sidebar-text truncate">Students</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0">class</span>
+<span class="sidebar-text truncate">Classes</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0">fact_check</span>
+<span class="sidebar-text truncate">Attendance</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0">assignment</span>
+<span class="sidebar-text truncate">Assignments</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0">quiz</span>
+<span class="sidebar-text truncate">Examinations</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0">analytics</span>
+<span class="sidebar-text truncate">Performance Analytics</span>
+</a>
+<!-- Active Navigation Item: ML Predictions -->
+<a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2 rounded-r-lg font-label-lg text-label-lg text-primary font-semibold border-l-2 border-primary bg-surface-container-low hover:bg-surface-container-low hover:text-primary transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" style="font-variation-settings: 'FILL' 1, 'wght' 400;">psychology</span>
+<span class="sidebar-text truncate">ML Predictions</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0">warning</span>
+<span class="sidebar-text truncate">At-Risk Students</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0">assessment</span>
+<span class="sidebar-text truncate">Reports</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0">settings</span>
+<span class="sidebar-text truncate">Settings</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Sidebar Footer -->
+<div class="pt-space-sm border-t border-outline-variant px-space-sm">
+<div class="flex items-center gap-space-sm py-space-xs">
+<div class="w-2 h-2 rounded-full bg-primary-container shrink-0"></div>
+<span class="sidebar-text font-label-md text-label-md text-on-surface-variant truncate">Model v2.4 • Active</span>
+</div>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-20 w-full bg-surface-container-lowest border-b border-outline-variant shadow-sm px-space-lg py-space-sm flex justify-between items-center gap-space-md">
+<!-- Left: Search Bar & Mobile Menu -->
+<div class="flex items-center gap-space-md flex-1 max-w-md">
+<button aria-label="Open navigation" class="lg:hidden p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" id="mobile-menu-btn" type="button">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">search</span>
+<input class="w-full h-9 pl-9 pr-3 rounded-lg bg-surface border border-outline-variant font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-colors duration-150" placeholder="Search students, cohorts, or models..." type="search"/>
+</div>
+</div>
+<!-- Right: Actions & User Profile -->
+<div class="flex items-center gap-space-sm">
+<button aria-label="notifications" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150 relative" type="button">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container"></span>
+</button>
+<button aria-label="help" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined">help</span>
+</button>
+<div class="h-5 w-px bg-outline-variant mx-1"></div>
+<button class="flex items-center gap-space-sm p-1 rounded-lg hover:bg-surface-container-low transition-colors duration-150" type="button">
+<img alt="User profile avatar" class="w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="Minimalist studio headshot portrait of an academic advisor in smart casual attire against a clean off-white background, soft diffused lighting, high-key modern enterprise SaaS aesthetic with subtle indigo and slate tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMzhnQ56qzUXP_9NUPIbBmN47Ql8ZEnJYnjPi4dwg9pAoqx-RIeXgCP7qHRlX_vkEcV1NMJN0Vq98pBjHiogwRamfVYjbUoCabnzhqRhpROpGpN9Hdl9ta78jKLKmcZusnOPo2ls3amSQTkCia3Ew0pPohruAbTgXQfFnRHsnJiqcRshyzFd6LdebuPjuAN4jPEVUVkel2vPvytHBlDjLTr8fGQB28w9mY4_QwvtIX"/>
+</button>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 p-margin space-y-space-lg max-w-[1440px] w-full mx-auto">
+<!-- Page Header & Breadcrumb -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-space-sm">
+<div class="space-y-1">
+<nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label-md text-label-md text-on-surface-variant">
+<a class="hover:text-on-surface transition-colors duration-150" href="#">Home</a>
+<span>/</span>
+<span class="text-on-surface font-medium">ML Predictions</span>
+</nav>
+<h1 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">
+              ML Performance Prediction
+            </h1>
+</div>
+<!-- Subtle Demo Data Banner -->
+<div class="inline-flex items-center gap-space-sm px-3 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface-variant font-label-md text-label-md self-start sm:self-auto">
+<span class="material-symbols-outlined text-primary" style="font-size: 16px;">info</span>
+<span>Sample / Demo Data — Model predictions are illustrative</span>
+</div>
+</div>
+<!-- Two-Column Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- Left Column: Prediction Input Card (5 cols) -->
+<section class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm">
+<div class="flex items-center justify-between pb-space-md mb-space-md border-b border-outline-variant">
+<div>
+<h2 class="font-title-lg text-title-lg text-on-surface">Prediction Input</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Configure student academic parameters</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">tune</span>
+</div>
+<form class="space-y-space-md" id="prediction-form">
+<!-- Select Student -->
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="student-select">Select Student</label>
+<select class="w-full h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" id="student-select">
+<option value="maya">Maya Lin — ID #20481 (Computer Science)</option>
+<option value="liam">Liam O'Connor — ID #20492 (Data Science)</option>
+<option value="priya">Priya Patel — ID #20504 (Mathematics)</option>
+<option value="marcus">Marcus Vance — ID #20519 (Engineering)</option>
+</select>
+</div>
+<!-- Select Academic Semester -->
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="semester-select">Select Academic Semester</label>
+<select class="w-full h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" id="semester-select">
+<option value="fall-2025">Fall 2025 (Current)</option>
+<option value="spring-2025">Spring 2025</option>
+<option value="fall-2024">Fall 2024</option>
+</select>
+</div>
+<!-- Attendance Percentage Slider + Numeric Input -->
+<div class="space-y-2 pt-1">
+<div class="flex items-center justify-between">
+<label class="font-label-md text-label-md text-on-surface" for="attendance-range">Attendance Percentage</label>
+<div class="flex items-center gap-1">
+<input class="w-16 h-8 px-2 text-right rounded-lg bg-surface-container-lowest border border-outline-variant font-label-lg text-label-lg text-on-surface tabular-nums focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" id="attendance-number" max="100" min="0" type="number" value="88"/>
+<span class="font-label-md text-label-md text-on-surface-variant">%</span>
+</div>
+</div>
+<input class="w-full h-1.5 bg-surface-container-high rounded-full appearance-none cursor-pointer" id="attendance-range" max="100" min="0" type="range" value="88"/>
+</div>
+<!-- Numeric Grid Inputs -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="study-hours">Study Hours / week</label>
+<input class="w-full h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" id="study-hours" max="60" min="0" type="number" value="14"/>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="prev-exam">Previous Exam Marks</label>
+<input class="w-full h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" id="prev-exam" max="100" min="0" type="number" value="68"/>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="assignment-scores">Assignment Scores (%)</label>
+<input class="w-full h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" id="assignment-scores" max="100" min="0" type="number" value="84"/>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="quiz-scores">Quiz Scores (%)</label>
+<input class="w-full h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" id="quiz-scores" max="100" min="0" type="number" value="79"/>
+</div>
+</div>
+<!-- Class Participation -->
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="participation">Class Participation (0–100)</label>
+<input class="w-full h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" id="participation" max="100" min="0" type="number" value="82"/>
+</div>
+<!-- Primary Action Button -->
+<div class="pt-space-xs">
+<button class="w-full h-10 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 transition-colors duration-150 shadow-sm" type="submit">
+<span class="material-symbols-outlined">psychology</span>
+<span>Generate Prediction</span>
+</button>
+</div>
+</form>
+</section>
+<!-- Right Column: Prediction Results & Explainable AI (7 cols) -->
+<div class="lg:col-span-7 space-y-space-lg">
+<!-- Prediction Results Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm">
+<div class="flex items-center justify-between pb-space-md mb-space-md border-b border-outline-variant">
+<div>
+<h2 class="font-title-lg text-title-lg text-on-surface">Prediction Results</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Forecasted end-of-term examination outcome</p>
+</div>
+<span class="font-label-sm text-label-sm uppercase text-on-surface-variant bg-surface-container-low px-2.5 py-1 rounded-md border border-outline-variant">
+                  Random Forest v2.4
+                </span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-space-lg items-center">
+<!-- Circular / Arc Gauge -->
+<div class="md:col-span-5 flex flex-col items-center justify-center py-space-sm">
+<div class="relative w-44 h-44 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 120 120">
+<circle class="text-surface-container-high" cx="60" cy="60" fill="none" r="50" stroke="currentColor" stroke-width="10"></circle>
+<circle class="text-primary-container transition-all duration-500" cx="60" cy="60" fill="none" id="gauge-arc" r="50" stroke="currentColor" stroke-dasharray="314.16" stroke-dashoffset="87.96" stroke-linecap="round" stroke-width="10"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="font-headline-lg text-headline-lg text-on-surface tabular-nums" id="predicted-score">72<span class="font-body-lg text-body-lg text-on-surface-variant">/100</span></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Expected Marks</span>
+</div>
+</div>
+</div>
+<!-- Key Prediction Metrics -->
+<div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+<div class="p-space-md rounded-lg bg-surface border border-outline-variant">
+<span class="block font-label-sm text-label-sm uppercase text-on-surface-variant mb-1">Predicted Category</span>
+<span class="font-headline-sm text-headline-sm text-on-surface" id="predicted-category">Good</span>
+</div>
+<div class="p-space-md rounded-lg bg-surface border border-outline-variant">
+<span class="block font-label-sm text-label-sm uppercase text-on-surface-variant mb-1.5">Academic Risk Level</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-md text-label-md bg-primary-fixed text-on-primary-fixed-variant" id="risk-badge">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                      Low Risk
+                    </span>
+</div>
+<div class="sm:col-span-2 p-space-md rounded-lg bg-surface border border-outline-variant flex items-center justify-between">
+<div>
+<span class="block font-label-sm text-label-sm uppercase text-on-surface-variant mb-0.5">Model Confidence</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Based on historical cohort variance</span>
+</div>
+<span class="font-headline-md text-headline-md text-primary tabular-nums" id="model-confidence">89%</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Explainable AI Section: "Why this prediction?" -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm">
+<div class="flex items-center justify-between pb-space-md mb-space-md border-b border-outline-variant">
+<div>
+<h2 class="font-title-lg text-title-lg text-on-surface">Why this prediction?</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">SHAP-style feature contribution breakdown</p>
+</div>
+<span class="material-symbols-outlined text-primary">insights</span>
+</div>
+<div class="space-y-space-md">
+<!-- Feature 1: Attendance -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface">Attendance</span>
+<span class="text-primary font-semibold tabular-nums">+Positive (+8.4 pts)</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 78%;"></div>
+</div>
+</div>
+<!-- Feature 2: Assignment Scores -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface">Assignment Scores</span>
+<span class="text-primary font-semibold tabular-nums">+Positive (+6.2 pts)</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 62%;"></div>
+</div>
+</div>
+<!-- Feature 3: Study Hours -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface">Study Hours</span>
+<span class="text-primary font-semibold tabular-nums">+Positive (+4.1 pts)</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 44%;"></div>
+</div>
+</div>
+<!-- Feature 4: Previous Exam Marks -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface">Previous Exam Marks</span>
+<span class="text-error font-semibold tabular-nums">-Negative (-3.5 pts)</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-error rounded-full" style="width: 35%;"></div>
+</div>
+</div>
+</div>
+<!-- Causal Disclaimer Note -->
+<div class="mt-space-lg pt-space-md border-t border-outline-variant flex items-center gap-space-sm text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined shrink-0" style="font-size: 18px;">info</span>
+<span>Model-based explanations, not proven causal relationships.</span>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</div>
+<script>
+    (function () {
+      const sidebar = document.getElementById('sidebar');
+      const collapseBtn = document.getElementById('collapse-btn');
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const sidebarTexts = document.querySelectorAll('.sidebar-text');
+
+      if (collapseBtn && sidebar) {
+        collapseBtn.addEventListener('click', () => {
+          const isCollapsed = sidebar.classList.contains('w-16');
+          if (isCollapsed) {
+            sidebar.classList.remove('w-16');
+            sidebar.classList.add('w-60');
+            sidebarTexts.forEach(el => el.classList.remove('hidden'));
+            collapseBtn.querySelector('span').textContent = 'chevron_left';
+          } else {
+            sidebar.classList.remove('w-60');
+            sidebar.classList.add('w-16');
+            sidebarTexts.forEach(el => el.classList.add('hidden'));
+            collapseBtn.querySelector('span').textContent = 'chevron_right';
+          }
+        });
+      }
+
+      if (mobileMenuBtn && sidebar) {
+        mobileMenuBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('fixed');
+        });
+      }
+
+      const attendanceRange = document.getElementById('attendance-range');
+      const attendanceNumber = document.getElementById('attendance-number');
+
+      attendanceRange.addEventListener('input', (e) => {
+        attendanceNumber.value = e.target.value;
+      });
+      attendanceNumber.addEventListener('input', (e) => {
+        const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+        attendanceRange.value = val;
+      });
+
+      const form = document.getElementById('prediction-form');
+      const gaugeArc = document.getElementById('gauge-arc');
+      const predictedScoreEl = document.getElementById('predicted-score');
+      const predictedCategoryEl = document.getElementById('predicted-category');
+      const riskBadgeEl = document.getElementById('risk-badge');
+      const confidenceEl = document.getElementById('model-confidence');
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const att = Number(attendanceNumber.value) || 0;
+        const study = Number(document.getElementById('study-hours').value) || 0;
+        const prev = Number(document.getElementById('prev-exam').value) || 0;
+        const assign = Number(document.getElementById('assignment-scores').value) || 0;
+        const quiz = Number(document.getElementById('quiz-scores').value) || 0;
+        const part = Number(document.getElementById('participation').value) || 0;
+
+        const raw = Math.round(
+          att * 0.25 +
+          Math.min(study * 2, 100) * 0.15 +
+          prev * 0.2 +
+          assign * 0.2 +
+          quiz * 0.1 +
+          part * 0.1
+        );
+        const score = Math.max(0, Math.min(100, raw));
+        const circumference = 314.16;
+        const offset = circumference - (score / 100) * circumference;
+
+        gaugeArc.setAttribute('stroke-dashoffset', offset.toFixed(2));
+        predictedScoreEl.innerHTML = `${score}<span class="font-body-lg text-body-lg text-on-surface-variant">/100</span>`;
+
+        if (score >= 80) {
+          predictedCategoryEl.textContent = 'Excellent';
+          riskBadgeEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>Low Risk';
+          riskBadgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-md text-label-md bg-primary-fixed text-on-primary-fixed-variant';
+        } else if (score >= 65) {
+          predictedCategoryEl.textContent = 'Good';
+          riskBadgeEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>Low Risk';
+          riskBadgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-md text-label-md bg-primary-fixed text-on-primary-fixed-variant';
+        } else if (score >= 50) {
+          predictedCategoryEl.textContent = 'Moderate';
+          riskBadgeEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>At Risk';
+          riskBadgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-md text-label-md bg-tertiary-fixed text-on-tertiary-fixed-variant';
+        } else {
+          predictedCategoryEl.textContent = 'Needs Support';
+          riskBadgeEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-error"></span>Critical Risk';
+          riskBadgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-md text-label-md bg-error-container text-on-error-container';
+        }
+
+        const conf = Math.min(96, Math.max(78, 84 + Math.round((att - 70) * 0.15)));
+        confidenceEl.textContent = `${conf}%`;
+      });
+    })();
+  </script>
+</body></html>

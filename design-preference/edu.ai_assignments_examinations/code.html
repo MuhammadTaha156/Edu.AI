@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Edu.AI — Assignments &amp; Examinations</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#464555",
+            "secondary-container": "#8f8bff",
+            "surface-bright": "#faf8ff",
+            "surface-container": "#eaedff",
+            "surface-container-highest": "#dae2fd",
+            "on-primary-fixed": "#0f0069",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary": "#ffffff",
+            "surface-container-low": "#f2f3ff",
+            "surface-tint": "#4d44e3",
+            "surface-variant": "#dae2fd",
+            "on-primary-container": "#dad7ff",
+            "secondary-fixed-dim": "#c3c0ff",
+            "tertiary": "#7e3000",
+            "primary-fixed": "#e2dfff",
+            "error-container": "#ffdad6",
+            "outline-variant": "#c7c4d8",
+            "primary-fixed-dim": "#c3c0ff",
+            "tertiary-fixed-dim": "#ffb695",
+            "surface-container-high": "#e2e7ff",
+            "on-secondary-container": "#231791",
+            "outline": "#777587",
+            "on-tertiary-fixed": "#351000",
+            "on-error-container": "#93000a",
+            "background": "#faf8ff",
+            "on-error": "#ffffff",
+            "on-primary": "#ffffff",
+            "inverse-primary": "#c3c0ff",
+            "on-tertiary": "#ffffff",
+            "on-surface": "#131b2e",
+            "on-background": "#131b2e",
+            "tertiary-container": "#a44100",
+            "primary": "#3525cd",
+            "on-secondary-fixed": "#0f0069",
+            "error": "#ba1a1a",
+            "secondary-fixed": "#e2dfff",
+            "on-primary-fixed-variant": "#3323cc",
+            "on-secondary-fixed-variant": "#3b35a7",
+            "on-tertiary-fixed-variant": "#7b2f00",
+            "secondary": "#544fc0",
+            "inverse-surface": "#283044",
+            "on-tertiary-container": "#ffd2be",
+            "surface": "#faf8ff",
+            "tertiary-fixed": "#ffdbcc",
+            "surface-dim": "#d2d9f4",
+            "inverse-on-surface": "#eef0ff",
+            "primary-container": "#4f46e5"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "space-xl": "2rem",
+            "gutter": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "title-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+      font-size: 20px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background antialiased">
+<div class="flex min-h-screen w-full">
+<!-- Collapsible Left SideNavBar -->
+<aside class="hidden lg:flex flex-col justify-between h-screen sticky top-0 left-0 w-60 bg-surface-container-lowest dark:bg-inverse-surface border-r border-outline-variant dark:border-outline py-space-md px-space-sm transition-all duration-200 shrink-0 z-30" id="sidebar">
+<div class="flex flex-col gap-space-md overflow-y-auto">
+<!-- Brand Header -->
+<div class="flex items-center justify-between px-space-sm py-space-xs">
+<div class="flex items-center gap-space-sm overflow-hidden">
+<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary shrink-0">
+<span class="material-symbols-outlined text-on-primary" data-icon="school">school</span>
+</div>
+<div class="sidebar-text flex flex-col min-w-0">
+<span class="text-headline-sm font-headline-sm text-on-surface dark:text-inverse-on-surface leading-tight truncate">Edu.AI</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant truncate">Academic Analytics</span>
+</div>
+</div>
+<button class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" id="collapse-btn" title="Toggle sidebar" type="button">
+<span class="material-symbols-outlined" data-icon="chevron_left">chevron_left</span>
+</button>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Main Navigation" class="flex flex-col gap-1">
+<a class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="dashboard">dashboard</span>
+<span class="sidebar-text truncate">Dashboard</span>
+</a>
+<a class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="school">school</span>
+<span class="sidebar-text truncate">Students</span>
+</a>
+<a class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="class">class</span>
+<span class="sidebar-text truncate">Classes</span>
+</a>
+<a class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="fact_check">fact_check</span>
+<span class="sidebar-text truncate">Attendance</span>
+</a>
+<a class="nav-item flex items-center gap-3 px-3 py-2 rounded-r-lg text-label-lg font-label-lg text-primary dark:text-inverse-primary font-semibold border-l-2 border-primary dark:border-inverse-primary bg-surface-container-low/60 hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#" id="nav-assignments">
+<span class="material-symbols-outlined shrink-0" data-icon="assignment">assignment</span>
+<span class="sidebar-text truncate">Assignments</span>
+</a>
+<a class="nav-item flex items-center gap-3 px-3 py-2 rounded-r-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#" id="nav-examinations">
+<span class="material-symbols-outlined shrink-0" data-icon="quiz">quiz</span>
+<span class="sidebar-text truncate">Examinations</span>
+</a>
+<a class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="analytics">analytics</span>
+<span class="sidebar-text truncate">Performance Analytics</span>
+</a>
+<a class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="psychology">psychology</span>
+<span class="sidebar-text truncate">ML Predictions</span>
+</a>
+<a class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="warning">warning</span>
+<span class="sidebar-text truncate">At-Risk Students</span>
+</a>
+<a class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="assessment">assessment</span>
+<span class="sidebar-text truncate">Reports</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Settings -->
+<div class="pt-space-sm border-t border-outline-variant/60">
+<a class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="settings">settings</span>
+<span class="sidebar-text truncate">Settings</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Shell -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-20 flex justify-between items-center w-full px-space-lg py-space-sm bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline shadow-sm dark:shadow-none">
+<!-- Left: Title, Breadcrumb & Search -->
+<div class="flex items-center gap-space-lg min-w-0">
+<div class="flex flex-col">
+<span class="text-label-md font-label-md text-on-surface-variant">Home / Academics</span>
+<h1 class="text-title-lg font-title-lg text-on-surface dark:text-inverse-on-surface truncate">Assignments &amp; Examinations</h1>
+</div>
+<div class="hidden md:flex items-center relative w-64 lg:w-72">
+<span class="material-symbols-outlined absolute left-3 text-on-surface-variant pointer-events-none" data-icon="search">search</span>
+<input class="w-full h-9 pl-9 pr-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-body-md font-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-colors duration-150" id="table-search" placeholder="Search assessments, classes..." type="text"/>
+</div>
+</div>
+<!-- Right: Trailing Icon Actions & Profile -->
+<div class="flex items-center gap-space-sm shrink-0">
+<button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container"></span>
+</button>
+<button aria-label="Help" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+</button>
+<div class="h-6 w-px bg-outline-variant mx-1"></div>
+<button class="flex items-center gap-2 p-1 rounded-full hover:bg-surface-container-low transition-colors duration-150" type="button">
+<img alt="User profile avatar" class="w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="A clean, modern corporate portrait of an academic administrator in a bright, minimalist office setting with soft natural lighting. The subject wears smart-casual indigo-toned attire against a crisp off-white background, reflecting a calm, trustworthy, and precise enterprise SaaS aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1OF9vfo3T19trR7Kffzcc7VATiFHQf8XqAApv19Y0XWNv2o1IZIUkVwB9AfA9dZXJZTraJBk3cAUhiGyE0DowuteUXHRWwsVJMw76lxH746V9lc3j_QN_wvQJZ2s1GpdsdDufNndPzRqDiz-p-xdc_eoOv_8i6zAcUSEfGldfM5GU4q-_pNt6UyoA0byNr1ZBCCP_HFX5jNGAWP7PHu-REJmFRzOjhIdXsWZVI5PM"/>
+</button>
+</div>
+</header>
+<!-- Page Canvas -->
+<main class="flex-1 p-space-md lg:p-space-lg flex flex-col gap-space-lg max-w-[1600px] w-full mx-auto">
+<!-- Top Segmented Tabs & Primary Action -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+<div aria-label="Assessment Type" class="inline-flex p-1 rounded-lg bg-surface-container-low border border-outline-variant w-fit" role="tablist">
+<button aria-selected="true" class="px-4 py-1.5 rounded-md text-label-lg font-label-lg bg-surface-container-lowest text-on-surface shadow-sm transition-all duration-150" id="tab-assignments" role="tab" type="button">
+              Assignments
+            </button>
+<button aria-selected="false" class="px-4 py-1.5 rounded-md text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-all duration-150" id="tab-examinations" role="tab" type="button">
+              Examinations
+            </button>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-label-lg font-label-lg text-on-surface hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="filter_list">filter_list</span>
+<span>Filter</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary-container text-on-primary text-label-lg font-label-lg hover:bg-primary transition-colors duration-150 shadow-sm" id="create-btn" type="button">
+<span class="material-symbols-outlined text-on-primary" data-icon="add">add</span>
+<span id="create-btn-text">+ Create Assignment</span>
+</button>
+</div>
+</div>
+<!-- Main Bento Grid: Top/Left Table + Bottom/Right Analytics & Marks Entry -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Left / Top Section: Active Assignments & Exams Table (12 cols on lg, or 7/8 cols) -->
+<section class="lg:col-span-12 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+<div class="flex items-center justify-between px-space-lg py-space-md border-b border-outline-variant">
+<div>
+<h2 class="text-title-md font-title-md text-on-surface" id="table-heading">Active Assignments</h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Track submission deadlines, average scores, and grading progress across classes.</p>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-label-md font-label-md text-on-surface-variant tabular-nums" id="record-count">5 active</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low/70 border-b border-outline-variant">
+<th class="py-3 px-space-lg text-label-sm font-label-sm uppercase text-on-surface-variant">Title</th>
+<th class="py-3 px-space-md text-label-sm font-label-sm uppercase text-on-surface-variant">Subject</th>
+<th class="py-3 px-space-md text-label-sm font-label-sm uppercase text-on-surface-variant">Class</th>
+<th class="py-3 px-space-md text-label-sm font-label-sm uppercase text-on-surface-variant text-right">Max Marks</th>
+<th class="py-3 px-space-md text-label-sm font-label-sm uppercase text-on-surface-variant" id="date-col-header">Deadline</th>
+<th class="py-3 px-space-md text-label-sm font-label-sm uppercase text-on-surface-variant text-right">Avg Score</th>
+<th class="py-3 px-space-lg text-label-sm font-label-sm uppercase text-on-surface-variant">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/60 text-body-md font-body-md" id="assessments-tbody">
+<!-- Populated via JS -->
+</tbody>
+</table>
+</div>
+</section>
+<!-- Bottom / Left: Class-wise Performance & Grade Distribution Bar Chart -->
+<section class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm p-space-lg flex flex-col justify-between gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div>
+<h2 class="text-title-md font-title-md text-on-surface">Class-wise Performance &amp; Grade Distribution</h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Average percentage score and grade tiers across active cohorts</p>
+</div>
+<div class="flex items-center gap-3 text-label-md font-label-md text-on-surface-variant">
+<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-primary-container"></span> Avg Score</span>
+<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-secondary-fixed-dim"></span> Target (80%)</span>
+</div>
+</div>
+<!-- Flat-styled CSS/HTML Bar Chart with Dashed Gridlines -->
+<div class="relative pt-4 pb-2">
+<!-- Horizontal dashed gridlines -->
+<div class="absolute inset-x-0 top-4 bottom-8 flex flex-col justify-between pointer-events-none">
+<div class="border-b border-dashed border-outline-variant/80 w-full flex items-center"><span class="text-label-sm font-label-sm text-on-surface-variant -mt-4 bg-surface-container-lowest pr-1 tabular-nums">100%</span></div>
+<div class="border-b border-dashed border-outline-variant/80 w-full flex items-center"><span class="text-label-sm font-label-sm text-on-surface-variant -mt-4 bg-surface-container-lowest pr-1 tabular-nums">75%</span></div>
+<div class="border-b border-dashed border-outline-variant/80 w-full flex items-center"><span class="text-label-sm font-label-sm text-on-surface-variant -mt-4 bg-surface-container-lowest pr-1 tabular-nums">50%</span></div>
+<div class="border-b border-dashed border-outline-variant/80 w-full flex items-center"><span class="text-label-sm font-label-sm text-on-surface-variant -mt-4 bg-surface-container-lowest pr-1 tabular-nums">25%</span></div>
+<div class="border-b border-outline-variant w-full"></div>
+</div>
+<!-- Bars -->
+<div class="relative z-10 grid grid-cols-5 gap-4 h-48 items-end pl-10 pt-2">
+<!-- Bar 1 -->
+<div class="group flex flex-col items-center h-full justify-end">
+<div class="opacity-0 group-hover:opacity-100 transition-opacity mb-1 px-2 py-0.5 rounded bg-surface-container-lowest border border-outline-variant shadow-sm text-label-sm font-label-sm text-on-surface tabular-nums">86%</div>
+<div class="w-full max-w-[44px] bg-primary-container rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 86%;"></div>
+<span class="mt-2 text-label-md font-label-md text-on-surface-variant">CS-301</span>
+</div>
+<!-- Bar 2 -->
+<div class="group flex flex-col items-center h-full justify-end">
+<div class="opacity-0 group-hover:opacity-100 transition-opacity mb-1 px-2 py-0.5 rounded bg-surface-container-lowest border border-outline-variant shadow-sm text-label-sm font-label-sm text-on-surface tabular-nums">78%</div>
+<div class="w-full max-w-[44px] bg-primary-container rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 78%;"></div>
+<span class="mt-2 text-label-md font-label-md text-on-surface-variant">MATH-204</span>
+</div>
+<!-- Bar 3 -->
+<div class="group flex flex-col items-center h-full justify-end">
+<div class="opacity-0 group-hover:opacity-100 transition-opacity mb-1 px-2 py-0.5 rounded bg-surface-container-lowest border border-outline-variant shadow-sm text-label-sm font-label-sm text-on-surface tabular-nums">91%</div>
+<div class="w-full max-w-[44px] bg-primary-container rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 91%;"></div>
+<span class="mt-2 text-label-md font-label-md text-on-surface-variant">PHY-102</span>
+</div>
+<!-- Bar 4 -->
+<div class="group flex flex-col items-center h-full justify-end">
+<div class="opacity-0 group-hover:opacity-100 transition-opacity mb-1 px-2 py-0.5 rounded bg-surface-container-lowest border border-outline-variant shadow-sm text-label-sm font-label-sm text-on-surface tabular-nums">72%</div>
+<div class="w-full max-w-[44px] bg-secondary-container rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 72%;"></div>
+<span class="mt-2 text-label-md font-label-md text-on-surface-variant">ENG-210</span>
+</div>
+<!-- Bar 5 -->
+<div class="group flex flex-col items-center h-full justify-end">
+<div class="opacity-0 group-hover:opacity-100 transition-opacity mb-1 px-2 py-0.5 rounded bg-surface-container-lowest border border-outline-variant shadow-sm text-label-sm font-label-sm text-on-surface tabular-nums">84%</div>
+<div class="w-full max-w-[44px] bg-primary-container rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 84%;"></div>
+<span class="mt-2 text-label-md font-label-md text-on-surface-variant">BIO-115</span>
+</div>
+</div>
+</div>
+<!-- Grade Distribution Summary Pills -->
+<div class="grid grid-cols-4 gap-2 pt-3 border-t border-outline-variant/60">
+<div class="p-2.5 rounded-lg bg-surface-container-low/60 flex flex-col">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Grade A (90+)</span>
+<span class="text-title-md font-title-md text-on-surface tabular-nums">34%</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-low/60 flex flex-col">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Grade B (80-89)</span>
+<span class="text-title-md font-title-md text-on-surface tabular-nums">41%</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-low/60 flex flex-col">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Grade C (70-79)</span>
+<span class="text-title-md font-title-md text-on-surface tabular-nums">18%</span>
+</div>
+<div class="p-2.5 rounded-lg bg-error-container/40 flex flex-col">
+<span class="text-label-sm font-label-sm text-error">At Risk (&lt;70)</span>
+<span class="text-title-md font-title-md text-error tabular-nums">7%</span>
+</div>
+</div>
+</section>
+<!-- Bottom / Right: Quick Student Marks Entry Preview Panel -->
+<section class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm p-space-lg flex flex-col justify-between gap-space-md">
+<div class="flex items-start justify-between gap-2">
+<div>
+<h2 class="text-title-md font-title-md text-on-surface">Quick Student Marks Entry</h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Rapid inline grading for <span class="font-medium text-on-surface">Neural Networks Lab 3</span> (Max: 100)</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="edit">edit</span>
+</div>
+<div class="divide-y divide-outline-variant/60 border-y border-outline-variant/60">
+<!-- Student Row 1 -->
+<div class="py-2.5 flex items-center justify-between gap-3">
+<div class="min-w-0">
+<p class="text-body-md font-body-md font-medium text-on-surface truncate">Aarav Sharma</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant tabular-nums">ID: STU-2024-019</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<input class="mark-input w-16 h-9 px-2 text-right rounded-lg border border-outline-variant bg-surface-container-lowest text-body-md font-body-md tabular-nums focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" max="100" min="0" type="number" value="92"/>
+<span class="grade-badge w-9 text-center py-0.5 rounded-full bg-surface-container text-primary text-label-md font-label-md">A</span>
+</div>
+</div>
+<!-- Student Row 2 -->
+<div class="py-2.5 flex items-center justify-between gap-3">
+<div class="min-w-0">
+<p class="text-body-md font-body-md font-medium text-on-surface truncate">Maya Lin</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant tabular-nums">ID: STU-2024-042</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<input class="mark-input w-16 h-9 px-2 text-right rounded-lg border border-outline-variant bg-surface-container-lowest text-body-md font-body-md tabular-nums focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" max="100" min="0" type="number" value="84"/>
+<span class="grade-badge w-9 text-center py-0.5 rounded-full bg-surface-container text-primary text-label-md font-label-md">B</span>
+</div>
+</div>
+<!-- Student Row 3 -->
+<div class="py-2.5 flex items-center justify-between gap-3">
+<div class="min-w-0">
+<p class="text-body-md font-body-md font-medium text-on-surface truncate">Liam O'Connor</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant tabular-nums">ID: STU-2024-087</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<input class="mark-input w-16 h-9 px-2 text-right rounded-lg border border-outline-variant bg-surface-container-lowest text-body-md font-body-md tabular-nums focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" max="100" min="0" type="number" value="65"/>
+<span class="grade-badge w-9 text-center py-0.5 rounded-full bg-error-container text-error text-label-md font-label-md">D</span>
+</div>
+</div>
+<!-- Student Row 4 -->
+<div class="py-2.5 flex items-center justify-between gap-3">
+<div class="min-w-0">
+<p class="text-body-md font-body-md font-medium text-on-surface truncate">Sofia Alvarez</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant tabular-nums">ID: STU-2024-103</p>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<input class="mark-input w-16 h-9 px-2 text-right rounded-lg border border-outline-variant bg-surface-container-lowest text-body-md font-body-md tabular-nums focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" max="100" min="0" type="number" value="88"/>
+<span class="grade-badge w-9 text-center py-0.5 rounded-full bg-surface-container text-primary text-label-md font-label-md">B+</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="text-label-md font-label-md text-on-surface-variant" id="save-status">4 of 32 students shown</span>
+<button class="px-4 py-2 rounded-lg bg-primary-container text-on-primary text-label-lg font-label-lg hover:bg-primary transition-colors duration-150" id="save-marks-btn" type="button">
+                Save Marks
+              </button>
+</div>
+</section>
+</div>
+</main>
+</div>
+</div>
+<script>
+    const assignmentsData = [
+      { title: "Neural Networks Lab 3", subject: "Machine Learning", class: "CS-301", maxMarks: 100, date: "Oct 24, 2024", avgScore: "86.4%", status: "Active" },
+      { title: "Linear Algebra Problem Set 4", subject: "Mathematics", class: "MATH-204", maxMarks: 50, date: "Oct 26, 2024", avgScore: "78.0%", status: "Grading" },
+      { title: "Quantum Mechanics Essay", subject: "Physics", class: "PHY-102", maxMarks: 100, date: "Oct 29, 2024", avgScore: "91.2%", status: "Active" },
+      { title: "Rhetoric & Composition Draft", subject: "English", class: "ENG-210", maxMarks: 40, date: "Oct 18, 2024", avgScore: "72.5%", status: "Completed" },
+      { title: "Cell Biology Lab Report", subject: "Biology", class: "BIO-115", maxMarks: 100, date: "Nov 02, 2024", avgScore: "84.0%", status: "Upcoming" }
+    ];
+
+    const examinationsData = [
+      { title: "Midterm Examination: ML Foundations", subject: "Machine Learning", class: "CS-301", maxMarks: 100, date: "Nov 05, 2024", avgScore: "—", status: "Scheduled" },
+      { title: "Calculus & Matrices Midterm", subject: "Mathematics", class: "MATH-204", maxMarks: 100, date: "Oct 20, 2024", avgScore: "76.8%", status: "Grading" },
+      { title: "Classical Mechanics Quiz 2", subject: "Physics", class: "PHY-102", maxMarks: 50, date: "Oct 15, 2024", avgScore: "88.5%", status: "Completed" },
+      { title: "Literary Analysis Exam", subject: "English", class: "ENG-210", maxMarks: 100, date: "Nov 10, 2024", avgScore: "—", status: "Scheduled" }
+    ];
+
+    let currentMode = "assignments";
+
+    const tbody = document.getElementById("assessments-tbody");
+    const tabAssignments = document.getElementById("tab-assignments");
+    const tabExaminations = document.getElementById("tab-examinations");
+    const createBtnText = document.getElementById("create-btn-text");
+    const tableHeading = document.getElementById("table-heading");
+    const dateColHeader = document.getElementById("date-col-header");
+    const recordCount = document.getElementById("record-count");
+    const navAssignments = document.getElementById("nav-assignments");
+    const navExaminations = document.getElementById("nav-examinations");
+    const searchInput = document.getElementById("table-search");
+
+    function getStatusBadge(status) {
+      if (status === "Active" || status === "Completed") {
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-md font-label-md bg-surface-container text-primary">${status}</span>`;
+      }
+      if (status === "Grading" || status === "Scheduled") {
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-md font-label-md bg-tertiary-fixed text-tertiary">${status}</span>`;
+      }
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-md font-label-md bg-surface-container-low text-on-surface-variant">${status}</span>`;
+    }
+
+    function renderTable(filterText = "") {
+      const data = currentMode === "assignments" ? assignmentsData : examinationsData;
+      const filtered = data.filter(item =>
+        item.title.toLowerCase().includes(filterText.toLowerCase()) ||
+        item.subject.toLowerCase().includes(filterText.toLowerCase()) ||
+        item.class.toLowerCase().includes(filterText.toLowerCase())
+      );
+
+      recordCount.textContent = `${filtered.length} ${currentMode === "assignments" ? "active" : "scheduled"}`;
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr class="hover:bg-surface-container-low/50 transition-colors duration-150">
+          <td class="py-3.5 px-space-lg font-medium text-on-surface">${item.title}</td>
+          <td class="py-3.5 px-space-md text-on-surface-variant">${item.subject}</td>
+          <td class="py-3.5 px-space-md text-on-surface-variant">${item.class}</td>
+          <td class="py-3.5 px-space-md text-right tabular-nums text-on-surface">${item.maxMarks}</td>
+          <td class="py-3.5 px-space-md text-on-surface-variant tabular-nums">${item.date}</td>
+          <td class="py-3.5 px-space-md text-right tabular-nums font-medium text-on-surface">${item.avgScore}</td>
+          <td class="py-3.5 px-space-lg">${getStatusBadge(item.status)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      const activeClasses = ["bg-surface-container-lowest", "text-on-surface", "shadow-sm"];
+      const inactiveClasses = ["text-on-surface-variant", "hover:text-on-surface"];
+
+      const navActive = ["text-primary", "dark:text-inverse-primary", "font-semibold", "border-l-2", "border-primary", "dark:border-inverse-primary", "bg-surface-container-low/60"];
+      const navInactive = ["text-on-surface-variant", "dark:text-surface-variant"];
+
+      if (mode === "assignments") {
+        tabAssignments.classList.add(...activeClasses);
+        tabAssignments.classList.remove(...inactiveClasses);
+        tabExaminations.classList.remove(...activeClasses);
+        tabExaminations.classList.add(...inactiveClasses);
+
+        navAssignments.classList.add(...navActive);
+        navAssignments.classList.remove(...navInactive);
+        navExaminations.classList.remove(...navActive);
+        navExaminations.classList.add(...navInactive);
+
+        createBtnText.textContent = "+ Create Assignment";
+        tableHeading.textContent = "Active Assignments";
+        dateColHeader.textContent = "Deadline";
+      } else {
+        tabExaminations.classList.add(...activeClasses);
+        tabExaminations.classList.remove(...inactiveClasses);
+        tabAssignments.classList.remove(...activeClasses);
+        tabAssignments.classList.add(...inactiveClasses);
+
+        navExaminations.classList.add(...navActive);
+        navExaminations.classList.remove(...navInactive);
+        navAssignments.classList.remove(...navActive);
+        navAssignments.classList.add(...navInactive);
+
+        createBtnText.textContent = "+ Create Examination";
+        tableHeading.textContent = "Scheduled & Recent Examinations";
+        dateColHeader.textContent = "Exam Date";
+      }
+      renderTable(searchInput.value);
+    }
+
+    tabAssignments.addEventListener("click", () => switchMode("assignments"));
+    tabExaminations.addEventListener("click", () => switchMode("examinations"));
+    searchInput.addEventListener("input", (e) => renderTable(e.target.value));
+
+    // Sidebar collapse toggle
+    const sidebar = document.getElementById("sidebar");
+    const collapseBtn = document.getElementById("collapse-btn");
+    collapseBtn.addEventListener("click", () => {
+      const isCollapsed = sidebar.classList.contains("w-60");
+      const texts = sidebar.querySelectorAll(".sidebar-text");
+      if (isCollapsed) {
+        sidebar.classList.remove("w-60");
+        sidebar.classList.add("w-16");
+        texts.forEach(el => el.classList.add("hidden"));
+        collapseBtn.querySelector("span").textContent = "chevron_right";
+      } else {
+        sidebar.classList.remove("w-16");
+        sidebar.classList.add("w-60");
+        texts.forEach(el => el.classList.remove("hidden"));
+        collapseBtn.querySelector("span").textContent = "chevron_left";
+      }
+    });
+
+    // Quick Marks Entry live grade calculation
+    document.querySelectorAll(".mark-input").forEach(input => {
+      input.addEventListener("input", (e) => {
+        const val = Number(e.target.value);
+        const badge = e.target.nextElementSibling;
+        let grade = "F";
+        if (val >= 90) grade = "A";
+        else if (val >= 85) grade = "B+";
+        else if (val >= 80) grade = "B";
+        else if (val >= 70) grade = "C";
+        else if (val >= 60) grade = "D";
+
+        badge.textContent = grade;
+        if (val < 70) {
+          badge.className = "grade-badge w-9 text-center py-0.5 rounded-full bg-error-container text-error text-label-md font-label-md";
+        } else {
+          badge.className = "grade-badge w-9 text-center py-0.5 rounded-full bg-surface-container text-primary text-label-md font-label-md";
+        }
+      });
+    });
+
+    document.getElementById("save-marks-btn").addEventListener("click", () => {
+      const status = document.getElementById("save-status");
+      status.textContent = "Marks saved!";
+      status.classList.add("text-primary", "font-medium");
+      setTimeout(() => {
+        status.textContent = "4 of 32 students shown";
+        status.classList.remove("text-primary", "font-medium");
+      }, 2000);
+    });
+
+    renderTable();
+  </script>
+</body></html>

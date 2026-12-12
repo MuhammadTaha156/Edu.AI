@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Edu.AI — Data Import, Reports &amp; Settings</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#464555",
+            "secondary-container": "#8f8bff",
+            "surface-bright": "#faf8ff",
+            "surface-container": "#eaedff",
+            "surface-container-highest": "#dae2fd",
+            "on-primary-fixed": "#0f0069",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary": "#ffffff",
+            "surface-container-low": "#f2f3ff",
+            "surface-tint": "#4d44e3",
+            "surface-variant": "#dae2fd",
+            "on-primary-container": "#dad7ff",
+            "secondary-fixed-dim": "#c3c0ff",
+            "tertiary": "#7e3000",
+            "primary-fixed": "#e2dfff",
+            "error-container": "#ffdad6",
+            "outline-variant": "#c7c4d8",
+            "primary-fixed-dim": "#c3c0ff",
+            "tertiary-fixed-dim": "#ffb695",
+            "surface-container-high": "#e2e7ff",
+            "on-secondary-container": "#231791",
+            "outline": "#777587",
+            "on-tertiary-fixed": "#351000",
+            "on-error-container": "#93000a",
+            "background": "#faf8ff",
+            "on-error": "#ffffff",
+            "on-primary": "#ffffff",
+            "inverse-primary": "#c3c0ff",
+            "on-tertiary": "#ffffff",
+            "on-surface": "#131b2e",
+            "on-background": "#131b2e",
+            "tertiary-container": "#a44100",
+            "primary": "#3525cd",
+            "on-secondary-fixed": "#0f0069",
+            "error": "#ba1a1a",
+            "secondary-fixed": "#e2dfff",
+            "on-primary-fixed-variant": "#3323cc",
+            "on-secondary-fixed-variant": "#3b35a7",
+            "on-tertiary-fixed-variant": "#7b2f00",
+            "secondary": "#544fc0",
+            "inverse-surface": "#283044",
+            "on-tertiary-container": "#ffd2be",
+            "surface": "#faf8ff",
+            "tertiary-fixed": "#ffdbcc",
+            "surface-dim": "#d2d9f4",
+            "inverse-on-surface": "#eef0ff",
+            "primary-container": "#4f46e5"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "space-xl": "2rem",
+            "gutter": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "title-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 20px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<div class="flex min-h-screen w-full">
+<!-- Collapsible SideNavBar -->
+<aside class="hidden md:flex flex-col justify-between h-screen sticky top-0 left-0 w-60 bg-surface-container-lowest border-r border-outline-variant py-space-md px-space-sm transition-all duration-150 shrink-0 z-30" id="sidebar">
+<div class="flex flex-col gap-space-md">
+<!-- Brand Header -->
+<div class="flex items-center justify-between px-space-sm py-space-xs">
+<div class="flex items-center gap-space-sm overflow-hidden">
+<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary shrink-0">
+<span class="material-symbols-outlined" data-icon="school">school</span>
+</div>
+<div class="sidebar-label flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Edu.AI</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">Academic Analytics</span>
+</div>
+</div>
+<button aria-label="Toggle sidebar" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" id="sidebar-toggle" type="button">
+<span class="material-symbols-outlined" data-icon="menu_open">menu_open</span>
+</button>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Main Navigation" class="flex flex-col gap-0.5 overflow-y-auto">
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="dashboard">dashboard</span>
+<span class="sidebar-label truncate">Dashboard</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="school">school</span>
+<span class="sidebar-label truncate">Students</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="class">class</span>
+<span class="sidebar-label truncate">Classes</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="fact_check">fact_check</span>
+<span class="sidebar-label truncate">Attendance</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="assignment">assignment</span>
+<span class="sidebar-label truncate">Assignments</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="quiz">quiz</span>
+<span class="sidebar-label truncate">Examinations</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="analytics">analytics</span>
+<span class="sidebar-label truncate">Performance Analytics</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="psychology">psychology</span>
+<span class="sidebar-label truncate">ML Predictions</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="warning">warning</span>
+<span class="sidebar-label truncate">At-Risk Students</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="assessment">assessment</span>
+<span class="sidebar-label truncate">Reports</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-r-lg font-label-lg text-label-lg text-primary font-semibold border-l-2 border-primary bg-surface-container-low transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="settings">settings</span>
+<span class="sidebar-label truncate">Settings</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="sidebar-label px-space-sm pt-space-md border-t border-outline-variant">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm">Institutional Plan</span>
+<span class="font-label-sm text-label-sm text-primary">v2.4</span>
+</div>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-20 w-full bg-surface-container-lowest border-b border-outline-variant shadow-sm px-space-lg py-space-sm flex justify-between items-center gap-space-md">
+<div class="flex items-center gap-space-md min-w-0">
+<!-- Mobile Brand -->
+<div class="flex md:hidden items-center gap-space-xs">
+<div class="w-7 h-7 rounded-lg bg-primary-container flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined" data-icon="school">school</span>
+</div>
+<span class="font-title-lg text-title-lg text-on-surface">Edu.AI</span>
+</div>
+<!-- Search Bar on Left -->
+<div class="relative hidden sm:block w-64 lg:w-80">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" data-icon="search">search</span>
+<input class="w-full h-9 pl-9 pr-3 rounded-lg bg-surface border border-outline-variant font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-all duration-150" placeholder="Search imports, reports, or settings..." type="text"/>
+</div>
+<div class="hidden lg:flex items-center gap-space-sm pl-space-sm border-l border-outline-variant">
+<h1 class="font-title-lg text-title-lg text-on-surface truncate">Data Import, Reports &amp; Settings</h1>
+</div>
+</div>
+<!-- Trailing Icon Actions & Profile -->
+<div class="flex items-center gap-space-sm shrink-0">
+<button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container"></span>
+</button>
+<button aria-label="Help" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+</button>
+<div class="h-6 w-px bg-outline-variant mx-1"></div>
+<button class="flex items-center gap-space-sm p-1 rounded-full hover:bg-surface-container-low transition-colors duration-150" type="button">
+<img class="w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="A clean, modern corporate portrait of an academic analytics administrator in smart business attire, photographed against a soft neutral light-gray studio background with bright, even lighting that complements a minimalist enterprise SaaS interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAkd50h0Owm9wRHIGxxStGz_6L0oc8oyGVpuOBg5_7w_v752taZAx8L9TXj1Vcbz1Nk-CJA21Wpb3kHR6mxGbPQ8ZbCNkvaLFNLXbSMPipE2U6_elGiU5ldUZhJTyYJmqzSYzURaFHSWOs7g-zS0v4F1boFG_rY0aFyDGgGtjzebUIdSXURa1dBniLF25skZCqmSiknq0imPeANiesZPcb5kGId9xtKtFudldXnsOi8"/>
+</button>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 p-space-md md:p-space-lg max-w-[1440px] w-full mx-auto flex flex-col gap-space-lg">
+<!-- Page Header & Top Tabs -->
+<div class="flex flex-col gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Operations &amp; Settings Hub</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Manage institutional data ingestion, automated academic reports, and role permissions.</p>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant font-label-md text-label-md text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+                Fall Semester 2025
+              </span>
+</div>
+</div>
+<!-- Clean Top Tabs -->
+<div aria-label="Hub Sections" class="border-b border-outline-variant flex items-center gap-space-lg" role="tablist">
+<button aria-selected="true" class="hub-tab pb-3 font-label-lg text-label-lg text-primary font-semibold border-b-2 border-primary transition-colors duration-150 flex items-center gap-2" data-tab="bulk-import" role="tab" type="button">
+<span class="material-symbols-outlined" data-icon="upload_file">upload_file</span>
+<span>Bulk Data Import</span>
+</button>
+<button aria-selected="false" class="hub-tab pb-3 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-150 flex items-center gap-2" data-tab="reports" role="tab" type="button">
+<span class="material-symbols-outlined" data-icon="assessment">assessment</span>
+<span>Reports</span>
+</button>
+<button aria-selected="false" class="hub-tab pb-3 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors duration-150 flex items-center gap-2" data-tab="settings" role="tab" type="button">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span>Settings</span>
+</button>
+</div>
+</div>
+<!-- 12-Column Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- Left / Primary Column (8 cols on desktop) -->
+<div class="lg:col-span-8 flex flex-col gap-space-lg">
+<!-- Upload & Segmented Toggle Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">Dataset Upload</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Select target schema and upload your institutional spreadsheet.</p>
+</div>
+<!-- Segmented Toggle: Student Profiles vs Academic Records -->
+<div aria-label="Dataset Type" class="inline-flex p-1 rounded-lg bg-surface-container-low border border-outline-variant self-start sm:self-auto" role="group">
+<button class="segment-btn px-3 py-1.5 rounded-md font-label-md text-label-md bg-surface-container-lowest text-on-surface shadow-sm transition-all duration-150" data-segment="student-profiles" type="button">
+                    Student Profiles
+                  </button>
+<button class="segment-btn px-3 py-1.5 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all duration-150" data-segment="academic-records" type="button">
+                    Academic Records
+                  </button>
+</div>
+</div>
+<!-- Drag-and-Drop CSV/Excel Upload Dropzone -->
+<div class="border-2 border-dashed border-outline-variant hover:border-primary-container rounded-xl bg-surface p-space-xl flex flex-col items-center justify-center text-center gap-space-sm transition-colors duration-150 cursor-pointer" id="dropzone">
+<div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="cloud_upload">cloud_upload</span>
+</div>
+<div class="flex flex-col gap-1">
+<p class="font-label-lg text-label-lg text-on-surface">
+                    Drag and drop your file here, or <span class="text-primary underline underline-offset-2">browse computer</span>
+</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                    Supported formats: <span class="font-semibold text-on-surface">.csv, .xlsx</span> (Max 25 MB per batch)
+                  </p>
+</div>
+<div class="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-md text-label-md text-on-surface">
+<span class="material-symbols-outlined text-primary" data-icon="description">description</span>
+<span>fall_2025_student_cohort.csv</span>
+<span class="text-on-surface-variant tabular-nums">(1.4 MB)</span>
+</div>
+</div>
+</section>
+<!-- File Preview & Column Mapping Table -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+<div class="p-space-lg border-b border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">File Preview &amp; Column Mapping</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Review auto-mapped schema fields and resolve validation errors before importing.</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low font-label-md text-label-md text-on-surface">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="tabular-nums">1,240</span> rows detected
+                  </span>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface border-b border-outline-variant">
+<th class="py-2.5 px-space-md font-label-sm text-label-sm text-on-surface-variant uppercase">Source Column</th>
+<th class="py-2.5 px-space-md font-label-sm text-label-sm text-on-surface-variant uppercase">Target Edu.AI Field</th>
+<th class="py-2.5 px-space-md font-label-sm text-label-sm text-on-surface-variant uppercase">Sample Value</th>
+<th class="py-2.5 px-space-md font-label-sm text-label-sm text-on-surface-variant uppercase">Validation Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant font-body-sm text-body-sm">
+<tr class="hover:bg-surface transition-colors duration-150">
+<td class="py-3 px-space-md font-medium text-on-surface">student_uid</td>
+<td class="py-3 px-space-md text-on-surface-variant">Student ID</td>
+<td class="py-3 px-space-md text-on-surface-variant tabular-nums">STU-2025-0841</td>
+<td class="py-3 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-low text-primary font-label-md text-label-md">
+<span class="material-symbols-outlined" data-icon="check_circle" style="font-size: 14px;">check_circle</span>
+                          Valid
+                        </span>
+</td>
+</tr>
+<tr class="hover:bg-surface transition-colors duration-150">
+<td class="py-3 px-space-md font-medium text-on-surface">full_name</td>
+<td class="py-3 px-space-md text-on-surface-variant">Full Name</td>
+<td class="py-3 px-space-md text-on-surface-variant">Elena Rostova</td>
+<td class="py-3 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-low text-primary font-label-md text-label-md">
+<span class="material-symbols-outlined" data-icon="check_circle" style="font-size: 14px;">check_circle</span>
+                          Valid
+                        </span>
+</td>
+</tr>
+<tr class="hover:bg-surface transition-colors duration-150">
+<td class="py-3 px-space-md font-medium text-on-surface">inst_email</td>
+<td class="py-3 px-space-md text-on-surface-variant">Institutional Email</td>
+<td class="py-3 px-space-md text-error tabular-nums">e.rostova@invalid</td>
+<td class="py-3 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label-md text-label-md">
+<span class="material-symbols-outlined" data-icon="error" style="font-size: 14px;">error</span>
+                          12 Format Errors
+                        </span>
+</td>
+</tr>
+<tr class="hover:bg-surface transition-colors duration-150">
+<td class="py-3 px-space-md font-medium text-on-surface">cohort_year</td>
+<td class="py-3 px-space-md text-on-surface-variant">Enrollment Year</td>
+<td class="py-3 px-space-md text-on-surface-variant tabular-nums">2025</td>
+<td class="py-3 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-low text-primary font-label-md text-label-md">
+<span class="material-symbols-outlined" data-icon="check_circle" style="font-size: 14px;">check_circle</span>
+                          Valid
+                        </span>
+</td>
+</tr>
+<tr class="hover:bg-surface transition-colors duration-150">
+<td class="py-3 px-space-md font-medium text-on-surface">advisor_id</td>
+<td class="py-3 px-space-md text-on-surface-variant">Assigned Advisor</td>
+<td class="py-3 px-space-md text-on-surface-variant tabular-nums">ADV-104</td>
+<td class="py-3 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-low text-primary font-label-md text-label-md">
+<span class="material-symbols-outlined" data-icon="check_circle" style="font-size: 14px;">check_circle</span>
+                          Valid
+                        </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+<!-- Right / Side Column (4 cols on desktop) -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg">
+<!-- Import Summary Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<h3 class="font-title-md text-title-md text-on-surface">Import Summary</h3>
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="summarize">summarize</span>
+</div>
+<div class="flex flex-col gap-space-sm py-space-sm border-y border-outline-variant">
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Total Records</span>
+<span class="font-label-lg text-label-lg text-on-surface tabular-nums">1,240</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Valid &amp; Ready</span>
+<span class="font-label-lg text-label-lg text-primary tabular-nums">1,228</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Validation Errors</span>
+<span class="font-label-lg text-label-lg text-error tabular-nums">12</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Rows with errors will be skipped and exported to an error log for review.
+              </p>
+<button class="w-full py-2.5 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 transition-colors duration-150 shadow-sm" id="confirm-import-btn" type="button">
+<span class="material-symbols-outlined" data-icon="check">check</span>
+<span>Confirm Import</span>
+</button>
+</section>
+<!-- Quick Reports Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">Quick Reports</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Instant institutional exports</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="assessment">assessment</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<button class="py-2 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant hover:bg-surface-container-low text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5 transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-error" data-icon="picture_as_pdf">picture_as_pdf</span>
+<span>Export PDF</span>
+</button>
+<button class="py-2 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant hover:bg-surface-container-low text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5 transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-primary" data-icon="table_view">table_view</span>
+<span>Export CSV</span>
+</button>
+</div>
+</section>
+<!-- Notification & Role Settings Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">Notification &amp; Role Settings</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Quick operational preferences</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="tune">tune</span>
+</div>
+<div class="flex flex-col gap-space-md">
+<label class="flex items-center justify-between gap-space-sm cursor-pointer">
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">At-Risk Alert Emails</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Notify advisors on ML risk spikes</span>
+</div>
+<input checked="" class="w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-primary-container/20" type="checkbox"/>
+</label>
+<label class="flex items-center justify-between gap-space-sm cursor-pointer">
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">Auto-Sync SIS</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Nightly student roster sync</span>
+</div>
+<input class="w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-primary-container/20" type="checkbox"/>
+</label>
+<div class="pt-space-sm border-t border-outline-variant flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Active Role</span>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-md text-label-md">System Admin</span>
+</div>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</div>
+<script>
+    // Sidebar collapse toggle
+    const sidebar = document.getElementById('sidebar');
+    const sidebarToggle = document.getElementById('sidebar-toggle');
+    const sidebarLabels = document.querySelectorAll('.sidebar-label');
+
+    if (sidebarToggle && sidebar) {
+      sidebarToggle.addEventListener('click', () => {
+        const isCollapsed = sidebar.classList.contains('w-16');
+        if (isCollapsed) {
+          sidebar.classList.remove('w-16');
+          sidebar.classList.add('w-60');
+          sidebarLabels.forEach(el => el.classList.remove('hidden'));
+        } else {
+          sidebar.classList.remove('w-60');
+          sidebar.classList.add('w-16');
+          sidebarLabels.forEach(el => el.classList.add('hidden'));
+        }
+      });
+    }
+
+    // Top hub tabs interaction
+    const hubTabs = document.querySelectorAll('.hub-tab');
+    hubTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        hubTabs.forEach(t => {
+          t.setAttribute('aria-selected', 'false');
+          t.classList.remove('text-primary', 'font-semibold', 'border-primary');
+          t.classList.add('text-on-surface-variant', 'border-transparent');
+        });
+        tab.setAttribute('aria-selected', 'true');
+        tab.classList.remove('text-on-surface-variant', 'border-transparent');
+        tab.classList.add('text-primary', 'font-semibold', 'border-primary');
+      });
+    });
+
+    // Segmented toggle interaction
+    const segmentBtns = document.querySelectorAll('.segment-btn');
+    segmentBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        segmentBtns.forEach(b => {
+          b.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+          b.classList.add('text-on-surface-variant');
+        });
+        btn.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+        btn.classList.remove('text-on-surface-variant');
+      });
+    });
+
+    // Dropzone dragover visual feedback
+    const dropzone = document.getElementById('dropzone');
+    if (dropzone) {
+      ['dragenter', 'dragover'].forEach(evt => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.add('border-primary-container', 'bg-surface-container-low');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('border-primary-container', 'bg-surface-container-low');
+        });
+      });
+    }
+
+    // Confirm Import button feedback
+    const confirmBtn = document.getElementById('confirm-import-btn');
+    if (confirmBtn) {
+      confirmBtn.addEventListener('click', () => {
+        const originalHTML = confirmBtn.innerHTML;
+        confirmBtn.innerHTML = '<span class="material-symbols-outlined" data-icon="check_circle">check_circle</span><span>Import Queued (1,228 rows)</span>';
+        confirmBtn.classList.remove('bg-primary-container');
+        confirmBtn.classList.add('bg-primary');
+        setTimeout(() => {
+          confirmBtn.innerHTML = originalHTML;
+          confirmBtn.classList.add('bg-primary-container');
+          confirmBtn.classList.remove('bg-primary');
+        }, 2500);
+      });
+    }
+  </script>
+</body></html>

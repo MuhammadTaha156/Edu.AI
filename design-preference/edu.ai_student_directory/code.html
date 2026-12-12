@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Edu.AI — Student Directory</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#464555",
+            "secondary-container": "#8f8bff",
+            "surface-bright": "#faf8ff",
+            "surface-container": "#eaedff",
+            "surface-container-highest": "#dae2fd",
+            "on-primary-fixed": "#0f0069",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary": "#ffffff",
+            "surface-container-low": "#f2f3ff",
+            "surface-tint": "#4d44e3",
+            "surface-variant": "#dae2fd",
+            "on-primary-container": "#dad7ff",
+            "secondary-fixed-dim": "#c3c0ff",
+            "tertiary": "#7e3000",
+            "primary-fixed": "#e2dfff",
+            "error-container": "#ffdad6",
+            "outline-variant": "#c7c4d8",
+            "primary-fixed-dim": "#c3c0ff",
+            "tertiary-fixed-dim": "#ffb695",
+            "surface-container-high": "#e2e7ff",
+            "on-secondary-container": "#231791",
+            "outline": "#777587",
+            "on-tertiary-fixed": "#351000",
+            "on-error-container": "#93000a",
+            "background": "#faf8ff",
+            "on-error": "#ffffff",
+            "on-primary": "#ffffff",
+            "inverse-primary": "#c3c0ff",
+            "on-tertiary": "#ffffff",
+            "on-surface": "#131b2e",
+            "on-background": "#131b2e",
+            "tertiary-container": "#a44100",
+            "primary": "#3525cd",
+            "on-secondary-fixed": "#0f0069",
+            "error": "#ba1a1a",
+            "secondary-fixed": "#e2dfff",
+            "on-primary-fixed-variant": "#3323cc",
+            "on-secondary-fixed-variant": "#3b35a7",
+            "on-tertiary-fixed-variant": "#7b2f00",
+            "secondary": "#544fc0",
+            "inverse-surface": "#283044",
+            "on-tertiary-container": "#ffd2be",
+            "surface": "#faf8ff",
+            "tertiary-fixed": "#ffdbcc",
+            "surface-dim": "#d2d9f4",
+            "inverse-on-surface": "#eef0ff",
+            "primary-container": "#4f46e5"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "space-xl": "2rem",
+            "gutter": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "title-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 20px;
+      line-height: 1;
+      user-select: none;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<div class="flex min-h-screen w-full overflow-x-hidden">
+<!-- Collapsible SideNavBar -->
+<aside class="bg-surface-container-lowest dark:bg-inverse-surface border-r border-outline-variant dark:border-outline docked full-height left-0 w-60 flex-shrink-0 flex flex-col justify-between h-screen sticky top-0 py-space-md px-space-sm transition-all duration-200 z-30" id="sidebar">
+<div class="flex flex-col gap-space-md overflow-y-auto">
+<!-- Brand Header -->
+<div class="flex items-center justify-between px-space-sm py-space-xs">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined">school</span>
+</div>
+<div class="sidebar-label flex flex-col min-w-0">
+<span class="text-headline-sm font-headline-sm text-on-surface dark:text-inverse-on-surface truncate">Edu.AI</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant truncate">Academic Analytics</span>
+</div>
+</div>
+<button aria-label="Toggle sidebar" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" id="toggle-sidebar" type="button">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Main Navigation" class="flex flex-col gap-0.5">
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined flex-shrink-0">dashboard</span>
+<span class="sidebar-label truncate">Dashboard</span>
+</a>
+<a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-label-lg font-label-lg text-primary dark:text-inverse-primary font-semibold border-l-2 border-primary dark:border-inverse-primary bg-surface-container-low hover:bg-surface-container-low dark:hover:bg-surface-variant transition-colors duration-150" href="#">
+<span class="material-symbols-outlined flex-shrink-0" style="font-variation-settings: 'FILL' 1;">school</span>
+<span class="sidebar-label truncate">Students</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined flex-shrink-0">class</span>
+<span class="sidebar-label truncate">Classes</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined flex-shrink-0">fact_check</span>
+<span class="sidebar-label truncate">Attendance</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined flex-shrink-0">assignment</span>
+<span class="sidebar-label truncate">Assignments</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined flex-shrink-0">quiz</span>
+<span class="sidebar-label truncate">Examinations</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined flex-shrink-0">analytics</span>
+<span class="sidebar-label truncate">Performance Analytics</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined flex-shrink-0">psychology</span>
+<span class="sidebar-label truncate">ML Predictions</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined flex-shrink-0">warning</span>
+<span class="sidebar-label truncate">At-Risk Students</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined flex-shrink-0">assessment</span>
+<span class="sidebar-label truncate">Reports</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined flex-shrink-0">settings</span>
+<span class="sidebar-label truncate">Settings</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="sidebar-label px-space-sm pt-space-md border-t border-outline-variant">
+<div class="flex items-center justify-between text-label-md font-label-md text-on-surface-variant">
+<span>Fall 2025 Term</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-primary text-label-sm font-label-sm">v2.4</span>
+</div>
+</div>
+</aside>
+<!-- Main Content Shell -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline shadow-sm dark:shadow-none flex justify-between items-center w-full px-space-lg py-space-sm sticky top-0 z-20">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="flex flex-col">
+<nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-label-md font-label-md text-on-surface-variant">
+<a class="hover:text-on-surface transition-colors duration-150" href="#">Home</a>
+<span>/</span>
+<span class="text-on-surface font-medium">Students</span>
+</nav>
+<h1 class="text-title-lg font-title-lg text-on-surface dark:text-inverse-on-surface tracking-tight">Student Directory</h1>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button aria-label="Notifications" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150 relative" type="button">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container"></span>
+</button>
+<button aria-label="Help" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined">help</span>
+</button>
+<div class="h-5 w-px bg-outline-variant mx-1"></div>
+<button class="flex items-center gap-space-sm p-1 rounded-lg hover:bg-surface-container-low transition-colors duration-150" type="button">
+<img class="w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="Professional headshot portrait of an academic administrator in a clean, bright modern university office, wearing smart business casual attire, soft natural daylight, neutral off-white background, crisp minimalist enterprise SaaS aesthetic with subtle indigo and slate tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBaWyv61LP_sRfhQEwlC4CO8ojzX4ndxMOz1Sayn00bDj4x0qgjrUL63DAGIyIIMkRPDoqIg2tN-jYWN080GJzGBhjvl679lHJ4XDJ_YJmt5nEN-h9Zfjjzj486LOBBHHsxbCZwRFAmN2gfRQqHxDIiCTi0VFDv2VglCRbT5FdkbMrjaO-90IgBgcac-DA04DkVfEfi12V60BuhtKgHaLCuqNDqewlMsdkaEz4h93Wl"/>
+</button>
+</div>
+</header>
+<!-- Workspace Content -->
+<main class="flex-1 p-space-lg flex flex-col gap-space-lg max-w-[1600px] w-full mx-auto">
+<!-- Top Action Bar -->
+<section aria-label="Directory Filters and Actions" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-space-md">
+<div class="flex flex-1 flex-wrap items-center gap-space-sm">
+<!-- Search Input -->
+<div class="relative flex-1 min-w-[240px] max-w-sm">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">search</span>
+<input class="w-full h-9 pl-9 pr-3 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-md font-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-colors duration-150" id="search-input" placeholder="Search students by name or ID..." type="text"/>
+</div>
+<!-- Department Filter -->
+<select aria-label="Filter by Department" class="h-9 px-3 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-colors duration-150" id="filter-dept">
+<option value="all">All Departments</option>
+<option value="Computer Science">Computer Science</option>
+<option value="Electrical Eng.">Electrical Eng.</option>
+<option value="Data Science">Data Science</option>
+<option value="Mechanical Eng.">Mechanical Eng.</option>
+</select>
+<!-- Class Filter -->
+<select aria-label="Filter by Class" class="h-9 px-3 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-colors duration-150" id="filter-class">
+<option value="all">All Classes</option>
+<option value="CS-301">CS-301</option>
+<option value="EE-204">EE-204</option>
+<option value="DS-402">DS-402</option>
+<option value="ME-105">ME-105</option>
+</select>
+<!-- Semester Filter -->
+<select aria-label="Filter by Semester" class="h-9 px-3 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-colors duration-150" id="filter-sem">
+<option value="all">All Semesters</option>
+<option value="Sem 2">Sem 2</option>
+<option value="Sem 4">Sem 4</option>
+<option value="Sem 6">Sem 6</option>
+<option value="Sem 8">Sem 8</option>
+</select>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="h-9 px-4 bg-primary-container text-on-primary rounded-lg text-label-lg font-label-lg inline-flex items-center gap-1.5 hover:bg-primary transition-colors duration-150 shadow-sm" id="add-student-btn" type="button">
+<span class="material-symbols-outlined">add</span>
+<span>Add Student</span>
+</button>
+</div>
+</section>
+<!-- Enterprise Data Table Card -->
+<section aria-label="Student Directory Table" class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant text-label-sm font-label-sm uppercase text-on-surface-variant">
+<th class="py-3 px-4 whitespace-nowrap" scope="col">Student ID</th>
+<th class="py-3 px-4 whitespace-nowrap" scope="col">Student Name</th>
+<th class="py-3 px-4 whitespace-nowrap" scope="col">Department</th>
+<th class="py-3 px-4 whitespace-nowrap" scope="col">Class</th>
+<th class="py-3 px-4 whitespace-nowrap" scope="col">Semester</th>
+<th class="py-3 px-4 whitespace-nowrap text-right" scope="col">Average Marks</th>
+<th class="py-3 px-4 whitespace-nowrap text-right" scope="col">Attendance %</th>
+<th class="py-3 px-4 whitespace-nowrap" scope="col">Performance Status</th>
+<th class="py-3 px-4 whitespace-nowrap text-right" scope="col">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-md font-body-md" id="student-table-body">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors duration-150" data-class="CS-301" data-dept="Computer Science" data-sem="Sem 6">
+<td class="py-3 px-4 tabular-nums font-medium text-on-surface whitespace-nowrap">STU-2025-0101</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<div class="flex items-center gap-3">
+<img class="w-8 h-8 rounded-full object-cover border border-outline-variant flex-shrink-0" data-alt="Clean studio portrait of a young female computer science university student, warm natural lighting, soft neutral background, minimalist modern academic aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAx5AUQrb2NAXwPPYZm0PhAWOHkbVBLPD6-KizZz_cW5TZZVuc97lND672Sf3Z3X1yORJFXxVLiv2OsVFgYKUXmgi4rMAZZddMMqX7skWyMl93F-TPqRvon58hJ_vnBv_kDz32ts4OX-dlZ_5w7RhetbnT4HihW5764y548-_9Asep7C3zsACKsUKUMZAiw0H7qYUemd5FJVJPSDUefKlO-mBnKnhjt_TS9ldqQOAwC"/>
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">Elena Rostova</span>
+<span class="text-label-md font-label-md text-on-surface-variant">elena.rostova@edu.ai</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-4 text-on-surface-variant whitespace-nowrap">Computer Science</td>
+<td class="py-3 px-4 text-on-surface tabular-nums whitespace-nowrap">CS-301</td>
+<td class="py-3 px-4 text-on-surface-variant whitespace-nowrap">Sem 6</td>
+<td class="py-3 px-4 text-right tabular-nums font-medium text-on-surface whitespace-nowrap">92.4%</td>
+<td class="py-3 px-4 text-right tabular-nums text-on-surface whitespace-nowrap">96%</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-md font-label-md bg-primary-fixed text-on-primary-fixed-variant">Good</span>
+</td>
+<td class="py-3 px-4 text-right whitespace-nowrap">
+<div class="inline-flex items-center gap-1">
+<button class="px-2.5 py-1 rounded-lg text-label-md font-label-md text-primary hover:bg-surface-container transition-colors duration-150" type="button">View Profile</button>
+<button class="px-2.5 py-1 rounded-lg text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">Edit</button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors duration-150" data-class="DS-402" data-dept="Data Science" data-sem="Sem 8">
+<td class="py-3 px-4 tabular-nums font-medium text-on-surface whitespace-nowrap">STU-2025-0102</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<div class="flex items-center gap-3">
+<img class="w-8 h-8 rounded-full object-cover border border-outline-variant flex-shrink-0" data-alt="Clean studio portrait of a young male data science university student wearing glasses, soft daylight, neutral off-white background, crisp modern academic aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1ILOyQt5WGTYYu10oPR2VM1s3GQrJZF8Z6xQ8HtCIAGLb8q6H9xaNUcB7ay2tQfivhimg1yVNF6Pn0BavTbQ1s1JAmGbcyl4sWdH9QgssFDlAWsCwKOkNTCivWXvkWDa5iHeHKCImIAjtH1VV6usKqLVbR3yK2nwO6FpizbYe4QdQkWw92m4D5EPpcSFSVwxZjb_oQxg0K74mApZWlPOOzBp1zZA5pNDMlspDzpuJ"/>
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">Marcus Vance</span>
+<span class="text-label-md font-label-md text-on-surface-variant">marcus.vance@edu.ai</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-4 text-on-surface-variant whitespace-nowrap">Data Science</td>
+<td class="py-3 px-4 text-on-surface tabular-nums whitespace-nowrap">DS-402</td>
+<td class="py-3 px-4 text-on-surface-variant whitespace-nowrap">Sem 8</td>
+<td class="py-3 px-4 text-right tabular-nums font-medium text-on-surface whitespace-nowrap">76.8%</td>
+<td class="py-3 px-4 text-right tabular-nums text-on-surface whitespace-nowrap">84%</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-md font-label-md bg-tertiary-fixed text-on-tertiary-fixed-variant">Average</span>
+</td>
+<td class="py-3 px-4 text-right whitespace-nowrap">
+<div class="inline-flex items-center gap-1">
+<button class="px-2.5 py-1 rounded-lg text-label-md font-label-md text-primary hover:bg-surface-container transition-colors duration-150" type="button">View Profile</button>
+<button class="px-2.5 py-1 rounded-lg text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">Edit</button>
+</div>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors duration-150" data-class="EE-204" data-dept="Electrical Eng." data-sem="Sem 4">
+<td class="py-3 px-4 tabular-nums font-medium text-on-surface whitespace-nowrap">STU-2025-0103</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<div class="flex items-center gap-3">
+<img class="w-8 h-8 rounded-full object-cover border border-outline-variant flex-shrink-0" data-alt="Clean studio portrait of a young South Asian female engineering student, soft natural lighting, neutral off-white background, minimalist modern academic aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDMBljCLy6WYb9q4RXeh30LcXdezAe1jKXlRp7iNJq3JwKk51nIjmMdzs4cSSJ2kCmyrQ1J7IS21Tp1XRoE_xFwnefRHAUIh9AbENInfpmFz4Rk6_esdx_JqjV1EoC2TRCIEnIrqfkUAqS1xlu1l0zIG1o2GfDzjR8vbhuWsNPw86gHNuCwMdkJnEaUz5CNjHt8VVzh0BuVyrfhe5h4NF2YCuKtyaxWMEvev37hrTS"/>
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">Priya Nair</span>
+<span class="text-label-md font-label-md text-on-surface-variant">priya.nair@edu.ai</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-4 text-on-surface-variant whitespace-nowrap">Electrical Eng.</td>
+<td class="py-3 px-4 text-on-surface tabular-nums whitespace-nowrap">EE-204</td>
+<td class="py-3 px-4 text-on-surface-variant whitespace-nowrap">Sem 4</td>
+<td class="py-3 px-4 text-right tabular-nums font-medium text-on-surface whitespace-nowrap">58.2%</td>
+<td class="py-3 px-4 text-right tabular-nums text-on-surface whitespace-nowrap">68%</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-md font-label-md bg-error-container text-on-error-container">At-Risk</span>
+</td>
+<td class="py-3 px-4 text-right whitespace-nowrap">
+<div class="inline-flex items-center gap-1">
+<button class="px-2.5 py-1 rounded-lg text-label-md font-label-md text-primary hover:bg-surface-container transition-colors duration-150" type="button">View Profile</button>
+<button class="px-2.5 py-1 rounded-lg text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">Edit</button>
+</div>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors duration-150" data-class="CS-301" data-dept="Computer Science" data-sem="Sem 6">
+<td class="py-3 px-4 tabular-nums font-medium text-on-surface whitespace-nowrap">STU-2025-0104</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<div class="flex items-center gap-3">
+<img class="w-8 h-8 rounded-full object-cover border border-outline-variant flex-shrink-0" data-alt="Clean studio portrait of a young East Asian male computer science student, soft natural lighting, neutral light background, minimalist modern academic aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA_Ir9ZwZRQgozr-SxX8dXSnHpg8WnIVqd_PbPzi839lersoliMHNiI5kJSjAu012TOtK1ypDrSOhowXn9Ybuu4YvmwuN-jlFNZcfzk-X-Vh7nTuNdDaZnmKpST_WutWzZJ7uh0sr6DQQgTLOOGHBtyNmH0PhV8xy3hghKGBSy55ZbYZK3qtl1LVPEzal-js-McjWPTr2y_D6Y7n7tLe318yJYgMOAdu2qTn_1PPwi8"/>
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">Liam Chen</span>
+<span class="text-label-md font-label-md text-on-surface-variant">liam.chen@edu.ai</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-4 text-on-surface-variant whitespace-nowrap">Computer Science</td>
+<td class="py-3 px-4 text-on-surface tabular-nums whitespace-nowrap">CS-301</td>
+<td class="py-3 px-4 text-on-surface-variant whitespace-nowrap">Sem 6</td>
+<td class="py-3 px-4 text-right tabular-nums font-medium text-on-surface whitespace-nowrap">89.1%</td>
+<td class="py-3 px-4 text-right tabular-nums text-on-surface whitespace-nowrap">94%</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-md font-label-md bg-primary-fixed text-on-primary-fixed-variant">Good</span>
+</td>
+<td class="py-3 px-4 text-right whitespace-nowrap">
+<div class="inline-flex items-center gap-1">
+<button class="px-2.5 py-1 rounded-lg text-label-md font-label-md text-primary hover:bg-surface-container transition-colors duration-150" type="button">View Profile</button>
+<button class="px-2.5 py-1 rounded-lg text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">Edit</button>
+</div>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors duration-150" data-class="ME-105" data-dept="Mechanical Eng." data-sem="Sem 2">
+<td class="py-3 px-4 tabular-nums font-medium text-on-surface whitespace-nowrap">STU-2025-0105</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<div class="flex items-center gap-3">
+<img class="w-8 h-8 rounded-full object-cover border border-outline-variant flex-shrink-0" data-alt="Clean studio portrait of a young Hispanic female mechanical engineering student, soft daylight, neutral off-white background, minimalist modern academic aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBWy0EiL9U-TVvzQvijZdhBNKU3wyYuwWl28GOanzoEYdOOZAV9xIfV4EN0NwR8Oql4MoBJFsTdA0zXmLRGILvhopgned3zzEAoiSX_0EAqIGB0xySxlc2Xbjcmlqcc9jr9TPA-8wqq_fN65VrxIB-96immez-IO754c2IN62Yo2sNIIyIoPIRR1GGsMKMkQlU2abIdSCpNgD0Eu04cU_DJwg-xVVxJ1X7TERBRifZk"/>
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">Sofia Alvarez</span>
+<span class="text-label-md font-label-md text-on-surface-variant">sofia.alvarez@edu.ai</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-4 text-on-surface-variant whitespace-nowrap">Mechanical Eng.</td>
+<td class="py-3 px-4 text-on-surface tabular-nums whitespace-nowrap">ME-105</td>
+<td class="py-3 px-4 text-on-surface-variant whitespace-nowrap">Sem 2</td>
+<td class="py-3 px-4 text-right tabular-nums font-medium text-on-surface whitespace-nowrap">81.5%</td>
+<td class="py-3 px-4 text-right tabular-nums text-on-surface whitespace-nowrap">88%</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-md font-label-md bg-tertiary-fixed text-on-tertiary-fixed-variant">Average</span>
+</td>
+<td class="py-3 px-4 text-right whitespace-nowrap">
+<div class="inline-flex items-center gap-1">
+<button class="px-2.5 py-1 rounded-lg text-label-md font-label-md text-primary hover:bg-surface-container transition-colors duration-150" type="button">View Profile</button>
+<button class="px-2.5 py-1 rounded-lg text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">Edit</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="px-4 py-3 border-t border-outline-variant bg-surface-container-lowest flex flex-col sm:flex-row sm:items-center sm:justify-between gap-space-sm">
+<p class="text-body-sm font-body-sm text-on-surface-variant tabular-nums">Showing 1–10 of 2,480 students</p>
+<div class="flex items-center gap-1">
+<button class="h-8 px-2.5 rounded-lg border border-outline-variant text-label-md font-label-md text-on-surface-variant opacity-50 cursor-not-allowed" disabled="" type="button">Previous</button>
+<button class="h-8 w-8 rounded-lg bg-primary-container text-on-primary text-label-md font-label-md tabular-nums" type="button">1</button>
+<button class="h-8 w-8 rounded-lg border border-outline-variant text-on-surface text-label-md font-label-md hover:bg-surface-container-low tabular-nums transition-colors duration-150" type="button">2</button>
+<button class="h-8 w-8 rounded-lg border border-outline-variant text-on-surface text-label-md font-label-md hover:bg-surface-container-low tabular-nums transition-colors duration-150" type="button">3</button>
+<span class="px-1 text-on-surface-variant">...</span>
+<button class="h-8 px-2.5 rounded-lg border border-outline-variant text-label-md font-label-md text-on-surface hover:bg-surface-container-low transition-colors duration-150" type="button">Next</button>
+</div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<script>
+    (function () {
+      const sidebar = document.getElementById('sidebar');
+      const toggleBtn = document.getElementById('toggle-sidebar');
+      const labels = sidebar.querySelectorAll('.sidebar-label');
+      let collapsed = false;
+
+      toggleBtn.addEventListener('click', () => {
+        collapsed = !collapsed;
+        if (collapsed) {
+          sidebar.classList.remove('w-60');
+          sidebar.classList.add('w-16');
+          labels.forEach(el => el.classList.add('hidden'));
+          toggleBtn.querySelector('.material-symbols-outlined').textContent = 'chevron_right';
+        } else {
+          sidebar.classList.remove('w-16');
+          sidebar.classList.add('w-60');
+          labels.forEach(el => el.classList.remove('hidden'));
+          toggleBtn.querySelector('.material-symbols-outlined').textContent = 'chevron_left';
+        }
+      });
+
+      const searchInput = document.getElementById('search-input');
+      const filterDept = document.getElementById('filter-dept');
+      const filterClass = document.getElementById('filter-class');
+      const filterSem = document.getElementById('filter-sem');
+      const rows = document.querySelectorAll('#student-table-body tr');
+
+      function applyFilters() {
+        const query = searchInput.value.toLowerCase().trim();
+        const dept = filterDept.value;
+        const cls = filterClass.value;
+        const sem = filterSem.value;
+
+        rows.forEach(row => {
+          const text = row.textContent.toLowerCase();
+          const matchSearch = !query || text.includes(query);
+          const matchDept = dept === 'all' || row.dataset.dept === dept;
+          const matchClass = cls === 'all' || row.dataset.class === cls;
+          const matchSem = sem === 'all' || row.dataset.sem === sem;
+          row.style.display = (matchSearch && matchDept && matchClass && matchSem) ? '' : 'none';
+        });
+      }
+
+      searchInput.addEventListener('input', applyFilters);
+      filterDept.addEventListener('change', applyFilters);
+      filterClass.addEventListener('change', applyFilters);
+      filterSem.addEventListener('change', applyFilters);
+    })();
+  </script>
+</body></html>
