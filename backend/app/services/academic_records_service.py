@@ -27,7 +27,7 @@ from app.repositories.base import DuplicateKeyError
 from app.repositories.container import Repositories
 from app.services.audit import AuditService
 from app.services.common import date_to_datetime, datetime_to_date, invalid, jsonable, not_found, oid_or_404, ref_subject, ref_user
-from app.services.metrics import category, latest_today, round1
+from app.services.metrics import category, round1
 from app.services.scope import Scope, forbidden
 from app.services.settings_service import SettingsService
 from app.services.students_service import ref_class, ref_student, ref_term
@@ -81,7 +81,7 @@ class AcademicRecordsService:
         if term["academic_year"] != cls["academic_year"]:
             raise invalid("term_id", f"{term['label']} is not in the class's academic year {cls['academic_year']}.")
         exam_date: date = data["exam_date"]
-        if exam_date > latest_today(self.clock()):
+        if exam_date > (await self.settings.today_range())[1]:
             raise invalid("exam_date", "Results cannot be entered for a future exam date.")
         if data["exam_type"] != "previous" and not (datetime_to_date(term["start_date"]) <= exam_date <= datetime_to_date(term["end_date"])):
             raise invalid("exam_date", f"The exam date must fall within {term['label']}.")

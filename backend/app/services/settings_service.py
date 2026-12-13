@@ -30,7 +30,11 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "high_from": 60.0,
     },
     "engagement_rules": {"study_hours_max": 80.0, "study_hours_step": 0.5},
+    # IANA time zone that decides what "today" is. None until an administrator sets it (Phase 6).
+    "institution": {"timezone": None},
 }
+TIMEZONE_WARNING = ("The institution time zone is not set. Until it is, any date that is today somewhere in the world counts as "
+                    "today, so study hours for next week may be accepted on a Sunday. Set it under Institution.")
 PARTICIPATION_RANGE = {"min": 0, "max": 100}  # D-03: whole numbers 0 to 100, not configurable
 GROUPS = tuple(DEFAULT_SETTINGS)
 MODEL_STATUS = {
@@ -66,7 +70,15 @@ class SettingsService:
             "category_thresholds": _floats(settings["category_thresholds"]),
             "attendance": _floats(settings["attendance"]),
             "current_term": await self.academic.current_term(),
+            "institution": {"timezone": settings["institution"].get("timezone")},
         }
+
+    async def today_range(self):
+        """(earliest, latest) date that counts as today: exact when the institution time zone is set."""
+        from app.services.metrics import today_range
+
+        settings, _ = await self.effective()
+        return today_range(self.clock(), settings["institution"].get("timezone"))
 
     async def admin_view(self) -> dict:
         settings, stored = await self.effective()
@@ -82,7 +94,8 @@ class SettingsService:
             "engagement_rules": _floats(settings["engagement_rules"]),
             "participation_range": PARTICIPATION_RANGE,
             "model": MODEL_STATUS,
-            "warnings": [],  # threshold-vs-model mismatch warnings appear once a model exists (Phase 10)
+            # threshold-vs-model mismatch warnings appear once a model exists (Phase 10)
+            "warnings": [] if settings["institution"].get("timezone") else [TIMEZONE_WARNING],
             "is_default": stored is None,
             "updated_at": stored.get("updated_at") if stored else None,
             "updated_by": updated_by,
@@ -95,6 +108,8 @@ class SettingsService:
         for group in ("category_thresholds", "attendance", "engagement_rules"):
             if data.get(group) is not None and _floats(data[group]) != _floats(settings[group]):
                 changes[group] = _floats(data[group])
+        if data.get("institution") is not None and data["institution"] != settings["institution"]:
+            changes["institution"] = dict(data["institution"])
         if data.get("risk_policy") is not None:
             current = {k: v for k, v in settings["risk_policy"].items() if k != "version"}
             proposed = _floats(data["risk_policy"])

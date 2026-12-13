@@ -1,6 +1,8 @@
 """System settings (D-04 thresholds, risk policy versioning) and the administrator audit log."""
 import copy
 
+from app.services.settings_service import TIMEZONE_WARNING
+
 import pytest
 
 from tests.structure_helpers import API, actors, department, ok, term
@@ -31,7 +33,8 @@ def test_defaults_match_the_approved_decisions_and_reading_writes_nothing(ctx, a
     assert s["risk_policy"]["medium_from"] == 30.0 and s["risk_policy"]["high_from"] == 60.0
     assert s["engagement_rules"] == {"study_hours_max": 80.0, "study_hours_step": 0.5} and s["participation_range"] == {"min": 0, "max": 100}  # D-03
     assert s["is_default"] is True and s["updated_by"] is None
-    assert s["model"]["status"] == "not_available" and s["warnings"] == []
+    assert s["model"]["status"] == "not_available"
+    assert s["warnings"] == [TIMEZONE_WARNING] and s["institution"] == {"timezone": None}  # no time zone set yet
     assert not ctx.repos.memory_db["system_settings"].docs  # GET never creates the document
 
 
@@ -39,7 +42,7 @@ def test_teachers_and_students_see_only_thresholds_and_the_current_term(ctx, a):
     t = term(ctx, a, is_current=True)
     for who in ("teacher", "student"):
         s = get_settings(ctx, a, who)
-        assert set(s) == {"category_thresholds", "attendance", "current_term"}
+        assert set(s) == {"category_thresholds", "attendance", "current_term", "institution"}
         assert s["current_term"]["id"] == t["id"]
     assert ctx.client.get(f"{API}/settings").status_code == 401
 

@@ -164,6 +164,13 @@ class MongoAuditRepository(AuditRepository):
         cursor = self._c.find(query).sort([("created_at", -1), ("_id", -1)]).skip(skip).limit(limit)
         return await cursor.to_list(length=limit), total
 
+    async def recent(self, query: dict, limit: int) -> list[dict]:
+        return await _recent(self._c, query, limit)
+
+
+async def _recent(collection, query: dict, limit: int) -> list[dict]:
+    return await collection.find(query).sort([("created_at", -1), ("_id", -1)]).limit(limit).to_list(length=limit)
+
 
 def audit_query(*, action, actor_id, entity, entity_id, date_from, date_to) -> dict:
     """Shared by the MongoDB and in-memory audit repositories so both filter identically."""

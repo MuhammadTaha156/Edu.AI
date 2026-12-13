@@ -52,6 +52,21 @@ def earliest_today(now: datetime) -> date:
     return (now.astimezone(timezone.utc) - timedelta(hours=12)).date()
 
 
+def today_range(now: datetime, timezone_name: str | None) -> tuple[date, date]:
+    """(earliest, latest) calendar date that counts as 'today'.
+
+    With an institution time zone configured (Settings, IANA name such as "Asia/Kolkata") both are that zone's date, so
+    "today", "future" and entry windows are exact. Without one, any date that is today somewhere is accepted
+    (UTC-12 to UTC+14), and Settings warns the administrator to configure it.
+    """
+    if timezone_name:
+        from zoneinfo import ZoneInfo
+
+        local = now.astimezone(ZoneInfo(timezone_name)).date()
+        return local, local
+    return earliest_today(now), latest_today(now)
+
+
 def week_start(d: date) -> date:
     return d - timedelta(days=d.weekday())
 

@@ -208,6 +208,12 @@ class MemoryAuditRepository(AuditRepository):
         found.sort(key=lambda e: (e["created_at"], str(e["_id"])), reverse=True)
         return [copy.deepcopy(e) for e in found[skip : skip + limit]], len(found)
 
+    async def recent(self, query: dict, limit: int) -> list[dict]:
+        from tests.memory_db import matches
+
+        found = sorted((e for e in self.entries if matches(e, query)), key=lambda e: (e["created_at"], str(e["_id"])), reverse=True)
+        return [copy.deepcopy(e) for e in found[:limit]]
+
 
 def build_memory_repositories() -> Repositories:
     from app.repositories.container import build_academic_repositories

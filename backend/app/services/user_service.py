@@ -169,6 +169,9 @@ class UserService:
         unset: list[str] = []
         if "password_hash" in set_fields:
             unset += ["locked_until", "password_reset"]
+        if "account_status" in set_fields:
+            # Any explicit status change supersedes a deactivation made together with the student record (Phase 6).
+            unset.append("deactivated_with_student_record")
         if invalidate:
             set_fields["tokens_valid_after"] = valid_after_for(now)
         if set_fields:

@@ -10,6 +10,7 @@ from app.repositories.academic import (
     SubjectsRepository,
     TermsRepository,
 )
+from app.repositories.collection import CollectionRepository
 from app.repositories.records import (
     AcademicRecordsRepository,
     AssignmentsRepository,
@@ -42,6 +43,7 @@ class Repositories:
     assignments: AssignmentsRepository
     academic_records: AcademicRecordsRepository
     engagement: EngagementRepository
+    interventions: CollectionRepository
 
 
 def build_academic_repositories(db: Any) -> dict[str, Any]:
@@ -57,6 +59,7 @@ def build_academic_repositories(db: Any) -> dict[str, Any]:
         "assignments": AssignmentsRepository(db["assignments"]),
         "academic_records": AcademicRecordsRepository(db["academic_records"]),
         "engagement": EngagementRepository(db["student_engagement"]),
+        "interventions": CollectionRepository(db["interventions"]),  # read-only until Phase 12
     }
 
 

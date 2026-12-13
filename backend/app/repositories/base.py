@@ -102,3 +102,7 @@ class AuditRepository(ABC):
     async def list(self, *, action: str | None, actor_id: Any, entity: str | None, entity_id: Any,
                    date_from: datetime | None, date_to: datetime | None, skip: int, limit: int) -> tuple[list[dict], int]:
         """Newest first. `action` matches exactly or as a prefix ending in '.', e.g. 'user.' matches 'user.create'."""
+
+    @abstractmethod
+    async def recent(self, query: dict, limit: int) -> list[dict]:
+        """Newest entries matching a MongoDB query (used by the dashboard activity feeds)."""

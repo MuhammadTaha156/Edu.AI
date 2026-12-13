@@ -21,7 +21,7 @@ from app.core.clock import Clock
 from app.repositories.container import Repositories
 from app.services.audit import AuditService
 from app.services.common import date_to_datetime, datetime_to_date, invalid, oid_or_404, ref_subject, ref_user
-from app.services.metrics import attendance_summary, latest_today
+from app.services.metrics import attendance_summary
 from app.services.scope import Scope
 from app.services.settings_service import SettingsService
 from app.services.students_service import ref_class, ref_student, ref_term
@@ -67,7 +67,7 @@ class AttendanceService:
             raise invalid("class_id", "That class is inactive.")
         subject = await self._class_subject(cls, data["subject_id"], for_write=True)
         day: date = data["date"]
-        if day > latest_today(self.clock()):
+        if day > (await self.settings.today_range())[1]:
             raise invalid("date", "Attendance cannot be recorded for a future date.")
         term = await self.term_for(cls, day)
         records = data["records"]

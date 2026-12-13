@@ -34,9 +34,12 @@ from app.services.common import (
     ref_department,
     ref_subject,
 )
-from app.services.metrics import attendance_summary, category, latest_today, round1
+from app.services.metrics import attendance_summary, category, round1
 from app.services.scope import Scope, forbidden
 from app.services.settings_service import SettingsService
+
+# Set on a user account that was deactivated because its student record was (cleared by any later status change).
+DEACTIVATED_WITH_RECORD = "deactivated_with_student_record"
 
 STUDENT_DUPLICATES = {
     "uq_students_email": ("email", "A student with this email already exists."),
@@ -66,11 +69,12 @@ def ref_student(doc: dict | None) -> dict | None:
 
 
 class StudentsService:
-    def __init__(self, *, repos: Repositories, audit: AuditService, settings: SettingsService, clock: Clock) -> None:
+    def __init__(self, *, repos: Repositories, audit: AuditService, settings: SettingsService, clock: Clock, users=None) -> None:
         self.repos = repos
         self.audit = audit
         self.settings = settings
         self.clock = clock
+        self.users = users  # UserService, for coordinated deactivation of the linked account
         self.scope = Scope(repos)
 
     # ================================================================== shared
@@ -142,8 +146,8 @@ class StudentsService:
         if user is not None and user["role"] != "student":
             raise conflict("This email belongs to a staff account. Use the student's own email.", "email")
 
-    def _check_enrollment_date(self, value: date) -> None:
-        if value > latest_today(self.clock()):
+    async def _check_enrollment_date(self, value: date) -> None:
+        if value > (await self.settings.today_range())[1]:
             raise invalid("enrollment_date", "The enrollment date cannot be in the future.")
         if value.year < 2000:
             raise invalid("enrollment_date", "Use a date from 2000 onwards.")
@@ -184,7 +188,7 @@ class StudentsService:
     # ================================================================== create / update / deactivate
     async def create(self, *, actor: dict, data: dict, ip: str) -> dict:
         cls = await self._active_class(actor, data["class_id"])
-        self._check_enrollment_date(data["enrollment_date"])
+        await self._check_enrollment_date(data["enrollment_date"])
         await self._check_email_free_of_staff(data["email"])
         now = self.clock()
         doc = {
@@ -226,7 +230,7 @@ class StudentsService:
             await self._check_email_free_of_staff(data["email"])
             changes["email"] = data["email"]
         if data.get("enrollment_date") is not None:
-            self._check_enrollment_date(data["enrollment_date"])
+            await self._check_enrollment_date(data["enrollment_date"])
             if date_to_datetime(data["enrollment_date"]) != current["enrollment_date"]:
                 changes["enrollment_date"] = date_to_datetime(data["enrollment_date"])
         if data.get("class_id") and ObjectId(data["class_id"]) != current["class_id"]:
@@ -242,15 +246,47 @@ class StudentsService:
                 field, message = STUDENT_DUPLICATES.get(exc.index, (None, "This student conflicts with an existing record."))
                 raise conflict(message, field) from None
             action = "student.update"
+            meta = changed_fields(current, changes, ("full_name", "email", "class_id", "department_id", "semester", "program",
+                                                     "status", "enrollment_date", "phone", "address"))
             if changes.get("status") == "inactive":
                 action = "student.deactivate"
+                meta["linked_account"] = await self._deactivate_linked_account(actor, current, ip)
             elif changes.get("status") == "active":
                 action = "student.reactivate"
-            await self.audit.record(action, actor=actor, entity="student", entity_id=current["_id"], ip=ip,
-                                    meta=changed_fields(current, changes, ("full_name", "email", "class_id", "department_id",
-                                                                           "semester", "program", "status", "enrollment_date",
-                                                                           "phone", "address")))
+                meta["linked_account"] = await self._reactivate_linked_account(actor, current, ip)
+            await self.audit.record(action, actor=actor, entity="student", entity_id=current["_id"], ip=ip, meta=meta)
         return (await self.views([await self.repos.student_records.get(current["_id"])], figures=False))[0]
+
+    # ------------------------------------------------------------------ linked sign-in account (coordinated deactivation)
+    async def _deactivate_linked_account(self, actor: dict, student: dict, ip: str) -> str:
+        """Deactivating a student record also deactivates the linked sign-in account, through the same audited path as
+        Users & Teachers (sessions end at once). The account is marked so reactivating the record can restore it.
+        Nothing is deleted. Returns what happened, for the audit entry."""
+        uid = student.get("user_id")
+        if uid is None or self.users is None:
+            return "none"
+        user = await self.repos.users.get(str(uid))
+        if user is None:
+            return "missing"
+        if user["account_status"] != "active":
+            return f"already_{user['account_status']}"
+        await self.users.update(actor=actor, user_id=str(uid), changes={"account_status": "inactive"}, ip=ip)
+        await self.repos.users.update(str(uid), set_fields={DEACTIVATED_WITH_RECORD: True})
+        return "deactivated"
+
+    async def _reactivate_linked_account(self, actor: dict, student: dict, ip: str) -> str:
+        """Only an account that was deactivated together with the record comes back. An account an administrator
+        disabled separately stays disabled."""
+        uid = student.get("user_id")
+        if uid is None or self.users is None:
+            return "none"
+        user = await self.repos.users.get(str(uid))
+        if user is None:
+            return "missing"
+        if user["account_status"] != "inactive" or not user.get(DEACTIVATED_WITH_RECORD):
+            return "unchanged"
+        await self.users.update(actor=actor, user_id=str(uid), changes={"account_status": "active"}, ip=ip)
+        return "reactivated"
 
     async def deactivate(self, *, actor: dict, student_id: str, ip: str) -> None:
         await self.update(actor=actor, student_id=student_id, data={"status": "inactive"}, ip=ip)

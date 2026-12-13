@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, BeforeValidator, Field, model_validator
+from pydantic import BaseModel, BeforeValidator, Field, field_validator, model_validator
 
 from app.schemas.academic import TermOut, UserRef
 from app.schemas.common import StrictModel
@@ -82,15 +82,34 @@ class EngagementRules(StrictModel):
     study_hours_step: Literal[0.25, 0.5, 1.0]
 
 
+class InstitutionSettings(StrictModel):
+    """The institution's IANA time zone (for example "Asia/Kolkata"). It decides what "today" is for every date rule."""
+
+    timezone: Annotated[str, Field(min_length=1, max_length=64)]
+
+    @field_validator("timezone")
+    @classmethod
+    def _known(cls, v: str) -> str:
+        from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+        v = v.strip()
+        try:
+            ZoneInfo(v)
+        except (ZoneInfoNotFoundError, ValueError):
+            raise ValueError("Use an IANA time zone name, for example Asia/Kolkata or Europe/London.") from None
+        return v
+
+
 class SettingsUpdate(StrictModel):
     category_thresholds: CategoryThresholds | None = None
     attendance: AttendanceSettings | None = None
     risk_policy: RiskPolicy | None = None
     engagement_rules: EngagementRules | None = None
+    institution: InstitutionSettings | None = None
 
     @model_validator(mode="after")
     def _something(self):
-        if all(getattr(self, f) is None for f in ("category_thresholds", "attendance", "risk_policy", "engagement_rules")):
+        if all(getattr(self, f) is None for f in ("category_thresholds", "attendance", "risk_policy", "engagement_rules", "institution")):
             raise ValueError("send at least one settings group")
         return self
 
@@ -116,6 +135,7 @@ class PublicSettingsOut(BaseModel):
     category_thresholds: dict[str, float]
     attendance: dict[str, float]
     current_term: TermOut | None = None
+    institution: dict[str, str | None] = Field(default_factory=lambda: {"timezone": None})
 
 
 class SettingsOut(PublicSettingsOut):

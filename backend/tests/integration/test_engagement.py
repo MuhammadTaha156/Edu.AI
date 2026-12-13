@@ -82,7 +82,8 @@ def test_only_the_student_reports_their_own_hours(ctx):
     assert ok(ctx.client.get(f"{API}/engagement/study-hours/{s['id']}", headers=w["a"].headers["teacher"]))["items"][0]["value"] == 5
     assert ctx.client.get(f"{API}/engagement/study-hours/{s['id']}", headers=w["a"].headers["other_teacher"]).status_code == 404
     ctx.client.delete(f"{API}/students/{s['id']}", headers=w["a"].headers["admin"])
-    assert study(ctx, w, "2026-11-16", 6).status_code == 403  # inactive record
+    # deactivating the record also deactivated the linked account (Phase 6), so the session has ended
+    assert study(ctx, w, "2026-11-16", 6).status_code == 401
 
 
 # ============================================================================ participation

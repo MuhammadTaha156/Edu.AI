@@ -28,7 +28,7 @@ from app.repositories.base import DuplicateKeyError
 from app.repositories.container import Repositories
 from app.services.audit import AuditService
 from app.services.common import date_to_datetime, datetime_to_date, invalid, jsonable, not_found, oid_or_404, ref_subject, ref_user
-from app.services.metrics import earliest_today, latest_today, month_end, month_start, previous_month_start, round1, week_start
+from app.services.metrics import month_end, month_start, previous_month_start, round1, week_start
 from app.services.scope import Scope, forbidden
 from app.services.settings_service import SettingsService
 from app.services.students_service import ref_class, ref_student, ref_term
@@ -50,13 +50,13 @@ class EngagementService:
         effective, _ = await self.settings.effective()
         return effective["engagement_rules"]
 
-    def study_week_window(self) -> tuple[date, date]:
-        now = self.clock()
-        return week_start(earliest_today(now)) - timedelta(days=7), week_start(latest_today(now))
+    async def study_week_window(self) -> tuple[date, date]:
+        earliest, latest = await self.settings.today_range()
+        return week_start(earliest) - timedelta(days=7), week_start(latest)
 
-    def participation_month_window(self) -> tuple[date, date]:
-        now = self.clock()
-        return previous_month_start(earliest_today(now)), month_start(latest_today(now))
+    async def participation_month_window(self) -> tuple[date, date]:
+        earliest, latest = await self.settings.today_range()
+        return previous_month_start(earliest), month_start(latest)
 
     async def check_hours(self, value: float, field: str = "hours") -> None:
         rules = await self.rules()
@@ -130,7 +130,7 @@ class EngagementService:
             raise AppError(403, "FORBIDDEN", "Your student record is inactive.")
         if period_start.weekday() != 0:
             raise invalid("period_start", "A week starts on Monday.")
-        first, last = self.study_week_window()
+        first, last = await self.study_week_window()
         if period_start > last:
             raise invalid("period_start", "You cannot report hours for a future week.")
         if period_start < first:
@@ -150,7 +150,7 @@ class EngagementService:
         if term_id:
             query["term_id"] = oid_or_404(term_id, "Academic term")
         docs = await self.repos.engagement.find(query, [("period_start", -1)], limit=104)
-        first, last = self.study_week_window()
+        first, last = await self.study_week_window()
         rules = await self.rules()
         return {"student": ref_student(student), "items": await self.views(docs),
                 "window": {"first_week": first, "last_week": last}, "rules": rules}
@@ -166,7 +166,7 @@ class EngagementService:
         period_start: date = data["period_start"]
         if period_start.day != 1:
             raise invalid("period_start", "Use the first day of the month.")
-        first, last = self.participation_month_window()
+        first, last = await self.participation_month_window()
         if period_start > last:
             raise invalid("period_start", "You cannot record a future month.")
         if period_start < first:
@@ -207,7 +207,7 @@ class EngagementService:
                                                  "period_start": date_to_datetime(period_start)})
         by_student = {d["student_id"]: d for d in docs}
         roster = await self.repos.student_records.roster(cls["_id"])
-        first, last = self.participation_month_window()
+        first, last = await self.participation_month_window()
         items = [{"student": {**ref_student(s), "email": s["email"]},
                   "score": by_student[s["_id"]]["value"] if s["_id"] in by_student else None,
                   "record_id": str(by_student[s["_id"]]["_id"]) if s["_id"] in by_student else None,

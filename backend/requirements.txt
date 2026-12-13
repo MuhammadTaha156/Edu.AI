@@ -14,3 +14,5 @@ uvicorn==0.56.0
 # Authentication (Phase 3): HS256 JWTs and bcrypt password hashing
 PyJWT==2.15.1
 bcrypt==5.1.0
+# Time-zone database for zoneinfo (Windows has none built in); used for the institution time zone (Phase 6)
+tzdata==2026.6
