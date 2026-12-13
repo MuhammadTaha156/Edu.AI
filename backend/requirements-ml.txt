@@ -1,0 +1,17 @@
+# Edu.AI machine-learning dependencies.
+#
+# STATUS: PENDING on this Windows machine.
+#   numpy, scipy, pandas and joblib import and work on Python 3.14.10.
+#   scikit-learn and shap are BLOCKED: Windows Smart App Control rejects
+#   sklearn\utils\_isfinite.cp314-win_amd64.pyd (see docs/testing/environment_check.md).
+#   Smart App Control is not to be disabled. ML-dependent work (Phases 9-11) stays
+#   pending until a safe way to run these packages is agreed.
+#
+# Do not install this file as part of the normal backend setup.
+
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+joblib==1.6.0
+scikit-learn==1.10.0
+shap==0.54.1

@@ -1,0 +1,13 @@
+# Edu.AI backend runtime dependencies (non-ML). Python 3.14.
+# Install (binary wheels only, so nothing is compiled on this machine):
+#   python -m pip install --only-binary=:all: -r requirements.txt
+#
+# Authentication libraries (PyJWT, bcrypt or argon2-cffi) are added in Phase 3.
+# openpyxl and reportlab are added in Phase 13.
+# ML packages are in requirements-ml.txt (pending, see that file).
+
+fastapi==0.168.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+pymongo==4.20.3
+uvicorn==0.56.0
