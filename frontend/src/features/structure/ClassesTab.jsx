@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import * as academicApi from '../../api/academic'
+import * as recordsApi from '../../api/records'
 import { listAll } from '../../api/academic'
 import * as usersApi from '../../api/users'
 import Badge from '../../components/ui/Badge'
@@ -19,6 +21,9 @@ import { useToast } from '../../components/ui/useToast'
 import { useDebounced } from '../../hooks/useDebounced'
 import { usePagedList } from '../../hooks/usePagedList'
 import { fieldErrors, friendlyError } from '../../lib/errors'
+import { CategoryBadge } from '../records/badges'
+import { pct } from '../records/format'
+import { useLoad } from '../records/useLoad'
 import { CompactSelect, ListError, SearchBox, StatusBadge, Toolbar } from './shared'
 import { STATUS_OPTIONS } from './utils'
 
@@ -42,6 +47,20 @@ function useLookups() {
     }
   }, [])
   return lookups
+}
+
+/** All teacher accounts (for the administrator's teacher filter). */
+function useTeachers(enabled) {
+  const [teachers, setTeachers] = useState(null)
+  useEffect(() => {
+    if (!enabled) return undefined
+    let live = true
+    listAll(usersApi.listUsers, { role: 'teacher' }).then((t) => live && setTeachers(t)).catch(() => live && setTeachers([]))
+    return () => {
+      live = false
+    }
+  }, [enabled])
+  return teachers
 }
 
 /** Active teachers and active subjects for the pickers. */
@@ -207,6 +226,38 @@ function EditClass({ id, lookups, onClose, onSaved }) {
   )
 }
 
+/** Active students with their attendance % and average marks in the current term (GET /classes/{id}/students). */
+function ClassRoster({ classId }) {
+  const roster = useLoad(() => recordsApi.getRoster(classId), [classId])
+  return (
+    <section>
+      <h3 className="mb-space-xs text-label-lg text-on-surface">Students{roster.data ? ` (${roster.data.total})` : ''}</h3>
+      {roster.error ? <Notice tone="error">{friendlyError(roster.error)}</Notice> : null}
+      {roster.loading ? <Skeleton className="h-20 w-full" /> : null}
+      {roster.data && roster.data.items.length === 0 ? <p className="text-body-sm text-on-surface-variant">No active students are enrolled.</p> : null}
+      {roster.data && roster.data.items.length ? (
+        <>
+          <ul className="divide-y divide-outline-variant rounded-lg border border-outline-variant">
+            {roster.data.items.map((s) => (
+              <li key={s.id} className="flex flex-wrap items-center justify-between gap-space-sm px-space-sm py-2 text-body-md">
+                <Link to={`/students/${s.id}`} className="min-w-0 hover:underline">
+                  <span className="tabular text-body-sm text-on-surface-variant">{s.student_code}</span> {s.full_name}
+                </Link>
+                <span className="flex items-center gap-space-sm text-body-sm">
+                  <span className={s.below_threshold ? 'tabular text-error' : 'tabular text-on-surface-variant'}>Attendance {pct(s.attendance_pct)}</span>
+                  <span className="tabular text-on-surface-variant">Avg {pct(s.avg_marks)}</span>
+                  <CategoryBadge category={s.performance_status} />
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-space-xs text-body-sm text-on-surface-variant">{roster.data.term ? `Figures for ${roster.data.term.label}.` : 'No current term: figures cover all records.'}</p>
+        </>
+      ) : null}
+    </section>
+  )
+}
+
 function ClassDetail({ id, canEdit, onEdit, onClose }) {
   const { data, error } = useClassDetail(id)
   return (
@@ -250,7 +301,7 @@ function ClassDetail({ id, canEdit, onEdit, onClose }) {
               <p className="text-body-sm text-on-surface-variant">No subjects assigned.</p>
             )}
           </section>
-          <p className="text-body-sm text-on-surface-variant">The student roster with attendance appears here once student records are managed.</p>
+          <ClassRoster classId={data.id} />
         </div>
       ) : null}
     </Modal>
@@ -264,11 +315,13 @@ export default function ClassesTab({ canEdit }) {
   const [academicYear, setAcademicYear] = useState('')
   const [semester, setSemester] = useState('')
   const [status, setStatus] = useState('')
+  const [teacherId, setTeacherId] = useState('')
+  const teachers = useTeachers(canEdit)
   const q = useDebounced(search.trim())
-  const list = usePagedList(academicApi.listClasses, { filters: { q, department_id: departmentId, academic_year: academicYear, semester, status } })
+  const list = usePagedList(academicApi.listClasses, { filters: { q, department_id: departmentId, academic_year: academicYear, semester, status, teacher_id: teacherId } })
   const [viewing, setViewing] = useState(null) // class id
   const [editing, setEditing] = useState(null) // null | 'new' | class id
-  const filtered = Boolean(q || departmentId || academicYear || semester || status)
+  const filtered = Boolean(q || departmentId || academicYear || semester || status || teacherId)
 
   const columns = [
     { key: 'class_name', header: 'Class', render: (c) => <span className="font-medium">{c.class_name}</span> },
@@ -310,6 +363,10 @@ export default function ClassesTab({ canEdit }) {
         <CompactSelect label="Filter by semester" value={semester} onChange={setSemester}
           options={[{ value: '', label: 'All semesters' }, ...SEMESTERS.map((s) => ({ value: String(s), label: `Semester ${s}` }))]} />
         <CompactSelect label="Filter by status" value={status} onChange={setStatus} options={STATUS_OPTIONS} />
+        {canEdit ? (
+          <CompactSelect label="Filter by teacher" value={teacherId} onChange={setTeacherId}
+            options={[{ value: '', label: 'All teachers' }, ...(teachers ?? []).map((u) => ({ value: u.id, label: u.full_name }))]} />
+        ) : null}
       </Toolbar>
       {canEdit && cannotCreate ? (
         <p className="mb-space-md text-body-sm text-on-surface-variant">Add an active department and an academic term before creating classes.</p>

@@ -53,6 +53,12 @@ export default function UserMenu({ user, onSignOut }) {
             <Icon name="person" size={18} className="text-on-surface-variant" />
             Profile Settings
           </Link>
+          {user.role === ROLES.STUDENT ? (
+            <Link role="menuitem" to="/my-record" onClick={() => setOpen(false)} className={itemClass}>
+              <Icon name="school" size={18} className="text-on-surface-variant" />
+              My Academic Record
+            </Link>
+          ) : null}
           {user.role === ROLES.ADMIN ? (
             <Link role="menuitem" to="/settings" onClick={() => setOpen(false)} className={itemClass}>
               <Icon name="settings" size={18} className="text-on-surface-variant" />

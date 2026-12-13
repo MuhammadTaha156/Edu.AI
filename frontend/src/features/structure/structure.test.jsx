@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as academicApi from '../../api/academic'
 import * as authApi from '../../api/auth'
 import * as healthApi from '../../api/health'
+import * as recordsApi from '../../api/records'
 import * as usersApi from '../../api/users'
 import { apiError, meFixture, renderApp, resetSession } from '../../tests/helpers'
 import { academicYearError, academicYearFor } from './utils'
@@ -11,6 +12,7 @@ import { academicYearError, academicYearFor } from './utils'
 vi.mock('../../api/auth')
 vi.mock('../../api/health')
 vi.mock('../../api/users')
+vi.mock('../../api/records')
 // Keep the real listAll (it pages through whichever fetcher it is given); mock every endpoint.
 vi.mock('../../api/academic', async (importOriginal) => {
   const actual = await importOriginal()
@@ -39,6 +41,8 @@ function setup({ role = 'admin', classes = [CLASS], terms = [TERM], departments 
   academicApi.listSubjects.mockResolvedValue(page([SUBJECT]))
   academicApi.listTerms.mockResolvedValue(page(terms))
   academicApi.listClasses.mockResolvedValue(page(classes))
+  recordsApi.getRoster.mockResolvedValue({ total: 1, term: { label: 'Fall 2025-26' }, items: [{ id: 'st1', student_code: 'STU-2026-0001', full_name: 'Isha Rao',
+    attendance_pct: 68.5, below_threshold: true, avg_marks: 71, performance_status: 'Good' }] })
   usersApi.listUsers.mockImplementation(async ({ role: r }) => page(r === 'teacher' ? [teacher(T1, 'Meera Nair'), teacher(T2, 'Omar Khan')] : []))
 }
 
@@ -65,7 +69,7 @@ describe('academic structure (administrator)', () => {
     setup()
     renderApp('/classes', { token: 'live' })
     expect(await screen.findByRole('heading', { level: 1, name: 'Classes' })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Classes' })).toHaveAttribute('aria-selected', 'true')
+    expect(await screen.findByRole('tab', { name: 'Classes' })).toHaveAttribute('aria-selected', 'true') // the page loads lazily
     expect(await screen.findByText('BSCS')).toBeInTheDocument()
     expect(academicApi.listClasses).toHaveBeenCalledWith(expect.objectContaining({ page: 1, pageSize: 20 }))
   })
@@ -229,6 +233,11 @@ describe('my classes (teacher)', () => {
     expect(await detail.findByText('Meera Nair')).toBeInTheDocument()
     expect(detail.getByText('CS301 · Data Structures')).toBeInTheDocument()
     expect(detail.queryByRole('button', { name: 'Edit class' })).not.toBeInTheDocument()
+    // the roster (deferred from Phase 4) lists the class's students with their figures
+    expect(await detail.findByRole('link', { name: /Isha Rao/ })).toHaveAttribute('href', '/students/st1')
+    expect(detail.getByText('Attendance 68.5%')).toHaveClass('text-error')
+    expect(detail.getByText('Students (1)')).toBeInTheDocument()
+    expect(recordsApi.getRoster).toHaveBeenCalledWith(CLASS.id)
   })
 
   it('explains an empty list', async () => {

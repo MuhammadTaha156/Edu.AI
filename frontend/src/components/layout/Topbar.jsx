@@ -23,13 +23,14 @@ export default function Topbar({ onOpenMenu }) {
   const toast = useToast()
   const handle = [...matches].reverse().find((m) => m.handle?.title)?.handle
   const title = typeof handle?.title === 'function' ? handle.title(user?.role) : (handle?.title ?? 'Edu.AI')
+  const crumbs = [{ label: 'Home', to: '/dashboard' }, ...(handle?.parent ? [handle.parent] : []), { label: title }]
 
   return (
     <header className="sticky top-0 z-20 flex w-full items-center justify-between gap-space-md border-b border-outline-variant bg-surface-container-lowest px-space-md py-space-sm shadow-card md:px-space-lg">
       <div className="flex min-w-0 items-center gap-space-md">
         <IconButton icon="menu" label="Open navigation menu" className="lg:hidden" onClick={onOpenMenu} aria-controls="app-sidebar" />
         <div className="min-w-0">
-          <Breadcrumbs items={[{ label: 'Home', to: '/dashboard' }, { label: title }]} />
+          <Breadcrumbs items={crumbs} />
           <h1 className="truncate text-title-lg font-bold text-on-surface">{title}</h1>
         </div>
       </div>

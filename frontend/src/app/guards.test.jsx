@@ -2,15 +2,18 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as authApi from '../api/auth'
+import * as recordsApi from '../api/records'
 import * as healthApi from '../api/health'
 import { getToken } from '../api/tokenStore'
 import { apiError, meFixture, renderApp, resetSession } from '../tests/helpers'
 
 vi.mock('../api/auth')
 vi.mock('../api/health')
+vi.mock('../api/records') // the student dashboard's study-hours card
 
 beforeEach(() => {
   vi.resetAllMocks()
+  recordsApi.getStudyHours.mockResolvedValue({ items: [], rules: { study_hours_max: 80, study_hours_step: 0.5 } })
   healthApi.getHealth.mockResolvedValue({ status: 'ok' }) // the dev sidebar panel polls /health
   resetSession()
 })
@@ -181,6 +184,21 @@ describe('signing out', () => {
     expect(authApi.logout).toHaveBeenCalledTimes(1)
     expect(getToken()).toBeNull()
     expect(router.state.location.pathname).toBe('/login')
+  })
+
+  it('the next person to sign in starts at their own dashboard, not on the page the last user left', async () => {
+    signedInAs()
+    authApi.logout.mockResolvedValue()
+    const { router } = renderApp('/profile', { token: 'live-token' })
+    await openMenuAndSignOut()
+    await screen.findByRole('heading', { name: 'Welcome back' })
+    expect(router.state.location.state?.from).toBeUndefined()
+    authApi.login.mockResolvedValue({ access_token: 'next', token_type: 'bearer', expires_in: 3600, user: meFixture({ role: 'student', full_name: 'Next Person' }) })
+    await userEvent.type(screen.getByLabelText('Email'), 'next@institution.edu')
+    await userEvent.type(screen.getByLabelText('Password'), 'Sup3rSecret1')
+    await userEvent.click(screen.getByRole('button', { name: 'Sign In' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Student Dashboard' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/dashboard')
   })
 
   it('still signs out here when the server cannot be reached, and says so honestly', async () => {

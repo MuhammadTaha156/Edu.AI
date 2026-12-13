@@ -12,7 +12,7 @@ import { useAuth } from '../hooks/useAuth'
 
 /** Waits for the session check, sends signed-out visitors to /login, and forces a password change when required. */
 export function ProtectedRoute() {
-  const { status, isLoading, isAuthenticated, user, refreshUser } = useAuth()
+  const { status, isLoading, isAuthenticated, user, refreshUser, signedOut } = useAuth()
   const location = useLocation()
 
   if (isLoading) return <FullPageLoader />
@@ -28,7 +28,8 @@ export function ProtectedRoute() {
       </div>
     )
   }
-  if (!isAuthenticated) return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  // After an explicit sign-out the page is not remembered: whoever signs in next starts at their own dashboard.
+  if (!isAuthenticated) return <Navigate to="/login" replace state={signedOut ? undefined : { from: location.pathname }} />
   if (user?.mustChangePassword && location.pathname !== '/change-password') {
     return <Navigate to="/change-password" replace />
   }

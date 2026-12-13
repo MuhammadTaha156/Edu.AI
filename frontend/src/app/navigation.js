@@ -180,8 +180,43 @@ export const NAV_ITEMS = [
   },
 ]
 
-/** Pages reachable from menus and links but not shown in the sidebar. */
+/** Pages reachable from menus and links but not shown in the sidebar. `parent` adds a breadcrumb level. */
 export const EXTRA_PAGES = [
+  {
+    key: 'student-profile',
+    label: 'Student Profile',
+    path: '/students/:studentId',
+    parent: { label: 'Students', to: '/students' },
+    roles: [ADMIN, TEACHER],
+    phase: 5,
+    title: 'Student Profile',
+    summary: 'Header, KPI cards, performance trend, indicators and the attendance, assignment, examination and history tabs.',
+    design: 'edu.ai_student_profile',
+    endpoints: ['GET /api/v1/students/{student_id}', 'GET /api/v1/students/{student_id}/history'],
+  },
+  {
+    key: 'my-record',
+    label: 'My Academic Record',
+    path: '/my-record',
+    roles: [STUDENT],
+    phase: 5,
+    title: 'My Academic Record',
+    summary: 'The student’s own profile, attendance, assignments, examination results and academic history (read-only).',
+    design: 'edu.ai_student_profile',
+    endpoints: ['GET /api/v1/students/me', 'GET /api/v1/students/me/history'],
+  },
+  {
+    key: 'participation',
+    label: 'Class Participation',
+    path: '/participation',
+    parent: { label: 'Attendance', to: '/attendance' },
+    roles: [ADMIN, TEACHER],
+    phase: 5,
+    title: 'Class Participation',
+    summary: 'Teachers record a monthly 0–100 participation score per student and subject (D-03). Administrators view and correct.',
+    design: null,
+    endpoints: ['GET /api/v1/engagement/participation', 'PUT /api/v1/engagement/participation', 'PATCH /api/v1/engagement/{record_id}'],
+  },
   {
     key: 'profile',
     label: 'Profile Settings',

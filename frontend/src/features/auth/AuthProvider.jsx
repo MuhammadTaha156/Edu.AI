@@ -75,7 +75,8 @@ export default function AuthProvider({ children }) {
     clearToken()
     clearPreviewRole()
     setPreviewRole(null)
-    setState({ status: 'anonymous', user: null, expired: false })
+    // signedOut: the person chose to leave, so the next sign-in (possibly someone else) starts at their own dashboard.
+    setState({ status: 'anonymous', user: null, expired: false, signedOut: true })
     return { serverRevoked }
   }, [])
 
@@ -106,6 +107,7 @@ export default function AuthProvider({ children }) {
       user,
       role: user?.role ?? null,
       sessionExpired: state.expired,
+      signedOut: Boolean(state.signedOut),
       dismissExpired,
       login,
       logout,
