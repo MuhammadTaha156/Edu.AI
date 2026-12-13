@@ -1,16 +1,39 @@
-# React + Vite
+# Edu.AI frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + Vite 8 + Tailwind CSS 4 + React Router 7 + Axios + Recharts + Lucide React.
 
-Currently, two official plugins are available:
+```powershell
+npm install
+npm run dev        # http://localhost:5173 (backend expected at VITE_API_BASE_URL, default http://localhost:8000)
+npm run lint
+npm run test       # Vitest + Testing Library
+npm run build
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Copy `.env.example` to `.env.local` to change `VITE_API_BASE_URL`. Only `VITE_*` variables reach the browser. Never put secrets in them.
 
-## React Compiler
+## Structure (`src/`)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Path | Purpose |
+|---|---|
+| `app/` | Router, route guards, navigation table (`navigation.js` is the single source for sidebar and routes) |
+| `api/` | Axios client (base URL, auth hook, error envelope mapping) and one module per backend area |
+| `components/ui/` | Design-system primitives: Button, Input, Badge, Card, KpiCard, Tabs, Modal, Toast, DataTable, ... |
+| `components/charts/` | Recharts wrappers styled to the design: bar, line/area, scatter, score ring |
+| `components/layout/` | AppShell, Sidebar, Topbar, Breadcrumbs, PageHeader, UserMenu |
+| `features/` | One folder per module (auth, shared, dev ...) |
+| `hooks/`, `lib/` | Shared hooks; constants, icon map, helpers |
+| `index.css` | Tailwind import and the design tokens from `design-preference/precision_academic/DESIGN.md` |
 
-## Expanding the Oxlint configuration
+## Phase 2 status
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Layout, navigation, component library, charts and the public auth screens (static) are in place. Pages for later
+phases are documented placeholders that list their planned endpoints; nothing calls an endpoint except `GET /health`.
+
+`features/auth/AuthProvider.jsx` is a **stub**, not authentication. In `npm run dev` it lets you preview each role
+(sign-in page buttons, sidebar panel, or `?as=admin|teacher|student`). Production builds can never sign in.
+Real sign-in arrives in Phase 3.
+
+Dev-only gallery of every component: `/dev/components` (after choosing a preview role).
+
+Design notes and deviations from the Stitch export: `docs/ui-notes.md`.
