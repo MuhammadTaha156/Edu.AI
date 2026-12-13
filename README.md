@@ -10,7 +10,9 @@ AI-powered student performance prediction and academic analytics platform (unive
 
 ## Status
 
-Phase 1 (foundation) is in progress. Backend scaffold, configuration, log-only email module and tests exist.
+Phases 1 to 3 (foundation, UI shell, authentication and RBAC) are complete. Phase 4 (database design and academic management:
+departments, subjects, academic terms, classes, users and teachers, settings, audit log) is implemented and awaiting approval;
+see `docs/testing/phase4_report.md`.
 Machine-learning work is **pending**: scikit-learn and SHAP are blocked by Windows Smart App Control on the
 development machine (`docs/testing/environment_check.md`). Smart App Control is not to be disabled.
 
@@ -59,7 +61,18 @@ venv\Scripts\python.exe scripts\create_admin.py --email you@institution.edu --na
   Student records are created in Phase 5; until then a record must exist in the `students` collection for registration to match.
 - **Email (decision D-02) is log-only.** Verification and reset links are written to the backend log, nothing is delivered, and API
   responses report `"email_delivery": "log_only"`. A real provider is required before testing with real mailboxes or real users.
-- Real-MongoDB repository tests (throwaway database, dropped afterwards): `$env:EDUAI_RUN_MONGO_TESTS="1"; venv\Scripts\python.exe -m pytest tests/test_repository_contract.py`
+- Real-MongoDB repository tests (throwaway database, dropped afterwards): `$env:EDUAI_RUN_MONGO_TESTS="1"; venv\Scripts\python.exe -m pytest tests/test_repository_contract.py tests/test_academic_contract.py`
+
+### Database schema (Phase 4)
+
+```powershell
+cd backend
+venv\Scripts\python.exe scripts\create_indexes.py --check   # read-only report of missing collections, indexes and validators
+venv\Scripts\python.exe scripts\create_indexes.py           # additive and idempotent: creates what is missing, never changes documents
+```
+
+All 16 approved collections (D-18), their indexes and the validators for the academic-structure collections are defined in
+`backend/app/db/indexes.py`. There is no seed or demo-data script: academic records are not fabricated.
 
 ## Frontend
 

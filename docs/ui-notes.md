@@ -68,6 +68,18 @@ Dashboards, directory, attendance, assignments, analytics, prediction, at-risk a
 | 10 | Performance category and risk level use separate colour mappings. | Approved D-04: they are different fields. |
 | 11 | Sign-in "Remember me" kept; it will choose `localStorage` vs `sessionStorage` in Phase 3. | Approved JWT storage rules. |
 
+## Design additions in Phase 4 (no Stitch screen)
+
+These screens are composed from the existing component library and tokens, following the Student Directory table layout and the
+Settings tab card style in the export.
+
+| Screen | Route | Notes |
+|---|---|---|
+| Academic structure | `/classes` | Administrators get underline tabs (Classes, Subjects, Departments, Academic terms), with the tab kept in `?tab=`. Each tab has a toolbar (search and filters on the left, primary action on the right), a DataTable, pagination and modal forms. Teachers see a read-only "My Classes" list with a detail dialog. |
+| Users & Teachers | `/users` | Same table pattern. Status chips: Active (success), Pending verification (warning), Inactive (neutral), plus a "Must change password" warning chip. The temporary password appears once, in its own dialog with a copy button. |
+| Settings | `/settings` | One card per settings group, each with its own Save and Discard. A live points total for the risk weights, the policy version as a chip, and an info notice for the prediction model. Teachers and students see a read-only summary. |
+| Multi-select | `CheckboxList` | Searchable checkbox list, used to assign teachers and subjects. An assigned item that is no longer active stays listed with a warning hint until it is removed. |
+
 ## Decisions applied that are still "Proposed default"
 
 D-10 (navigation matrix), D-12 (token source), D-13 (single name "Performance Analytics"), D-09 (Student ID shown as `STU-YYYY-NNNN` example only; the form
