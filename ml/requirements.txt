@@ -1,0 +1,4 @@
+# Edu.AI ML workspace dependencies (PENDING, see README.md).
+# The core ML packages are pinned in backend/requirements-ml.txt. This file will add
+# notebook and plotting packages (jupyter, matplotlib, seaborn) when Phase 8 starts.
+-r ../backend/requirements-ml.txt

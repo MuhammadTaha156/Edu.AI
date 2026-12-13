@@ -1,0 +1,119 @@
+{
+  "environment": {
+    "python": "3.14.10",
+    "executable": "E:\\Vibe Coding\\Edu.AI\\backend\\venv\\Scripts\\python.exe",
+    "in_virtualenv": true,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "smart_app_control": "on (enforcing)"
+  },
+  "results": [
+    {
+      "check": "python version",
+      "ok": true,
+      "detail": "expected 3.14, got 3.14.10",
+      "category": ""
+    },
+    {
+      "check": "running inside a virtual environment",
+      "ok": true,
+      "detail": "E:\\Vibe Coding\\Edu.AI\\backend\\venv",
+      "category": ""
+    },
+    {
+      "check": "import fastapi",
+      "ok": true,
+      "detail": "fastapi 0.168.0",
+      "category": ""
+    },
+    {
+      "check": "import pydantic",
+      "ok": true,
+      "detail": "pydantic 2.14.4",
+      "category": ""
+    },
+    {
+      "check": "import pymongo",
+      "ok": true,
+      "detail": "pymongo 4.20.3",
+      "category": ""
+    },
+    {
+      "check": "import numpy",
+      "ok": true,
+      "detail": "numpy 2.5.5",
+      "category": ""
+    },
+    {
+      "check": "import scipy",
+      "ok": true,
+      "detail": "scipy 1.18.1",
+      "category": ""
+    },
+    {
+      "check": "import pandas",
+      "ok": true,
+      "detail": "pandas 3.1.2",
+      "category": ""
+    },
+    {
+      "check": "import sklearn",
+      "ok": false,
+      "detail": "ImportError: DLL load failed while importing murmurhash: An Application Control policy has blocked this file.",
+      "category": "blocked_by_windows_policy"
+    },
+    {
+      "check": "import shap",
+      "ok": false,
+      "detail": "ImportError: DLL load failed while importing murmurhash: An Application Control policy has blocked this file.",
+      "category": "blocked_by_windows_policy"
+    },
+    {
+      "check": "import joblib",
+      "ok": true,
+      "detail": "joblib 1.6.0",
+      "category": ""
+    },
+    {
+      "check": "numpy + scipy computation",
+      "ok": true,
+      "detail": "pearson r=0.9999",
+      "category": ""
+    },
+    {
+      "check": "pandas groupby",
+      "ok": true,
+      "detail": "groupby ok {'a': 2.0, 'b': 3.0}",
+      "category": ""
+    },
+    {
+      "check": "pydantic validation",
+      "ok": true,
+      "detail": "coercion and range validation ok",
+      "category": ""
+    },
+    {
+      "check": "fastapi app via ASGI (no network)",
+      "ok": true,
+      "detail": "GET 200, POST 200, invalid body 422",
+      "category": ""
+    },
+    {
+      "check": "pymongo AsyncMongoClient construct/close",
+      "ok": true,
+      "detail": "AsyncMongoClient constructed and closed (no connection attempted)",
+      "category": ""
+    },
+    {
+      "check": "scikit-learn train + joblib serialize/reload",
+      "ok": false,
+      "detail": "ImportError: DLL load failed while importing murmurhash: An Application Control policy has blocked this file.",
+      "category": "blocked_by_windows_policy"
+    },
+    {
+      "check": "shap TreeExplainer smoke test",
+      "ok": false,
+      "detail": "ImportError: DLL load failed while importing murmurhash: An Application Control policy has blocked this file.",
+      "category": "blocked_by_windows_policy"
+    }
+  ]
+}
