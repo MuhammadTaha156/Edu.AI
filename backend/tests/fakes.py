@@ -122,6 +122,10 @@ class MemoryUsersRepository(UsersRepository):
         exclude = _oid(exclude_id) if exclude_id else None
         return sum(1 for d in self.docs.values() if d["role"] == "admin" and d["account_status"] == "active" and d["_id"] != exclude)
 
+    async def get_many(self, ids) -> dict:
+        wanted = {o for o in (_oid(i) for i in ids) if o}
+        return {k: copy.deepcopy(v) for k, v in self.docs.items() if k in wanted}
+
 
 class MemoryStudentsRepository(StudentsRepository):
     def __init__(self) -> None:
@@ -154,6 +158,14 @@ class MemoryStudentsRepository(StudentsRepository):
         oid = _oid(user_id)
         return next((copy.deepcopy(d) for d in self.docs.values() if d.get("user_id") == oid), None)
 
+    async def count_by_class(self, class_ids) -> dict:
+        wanted = {o for o in (_oid(i) for i in class_ids) if o}
+        counts: dict = {}
+        for d in self.docs.values():
+            if d.get("class_id") in wanted and d.get("status") == "active":
+                counts[d["class_id"]] = counts.get(d["class_id"], 0) + 1
+        return counts
+
 
 class MemoryRevokedTokensRepository(RevokedTokensRepository):
     def __init__(self) -> None:
@@ -176,16 +188,35 @@ class MemoryAuditRepository(AuditRepository):
         self.entries: list[dict] = []
 
     async def add(self, entry: dict) -> None:
-        self.entries.append(copy.deepcopy(entry))
+        stored = copy.deepcopy(entry)
+        stored.setdefault("_id", ObjectId())
+        self.entries.append(stored)
+
+    async def list(self, *, action, actor_id, entity, entity_id, date_from, date_to, skip, limit):
+        from app.repositories.mongo import audit_query
+        from tests.memory_db import matches
+
+        query = audit_query(action=action, actor_id=actor_id, entity=entity, entity_id=entity_id,
+                            date_from=date_from, date_to=date_to)
+        found = [e for e in self.entries if matches(e, query)]
+        found.sort(key=lambda e: (e["created_at"], str(e["_id"])), reverse=True)
+        return [copy.deepcopy(e) for e in found[skip : skip + limit]], len(found)
 
 
 def build_memory_repositories() -> Repositories:
-    return Repositories(
+    from app.repositories.container import build_academic_repositories
+    from tests.memory_db import MemoryDatabase
+
+    db = MemoryDatabase()
+    repos = Repositories(
         users=MemoryUsersRepository(),
         students=MemoryStudentsRepository(),
         revoked_tokens=MemoryRevokedTokensRepository(),
         audit=MemoryAuditRepository(),
+        **build_academic_repositories(db),
     )
+    repos.memory_db = db  # type: ignore[attr-defined]  (tests inspect stored documents directly)
+    return repos
 
 
 class FakeClock:

@@ -13,7 +13,11 @@ from typing import Any, Iterable
 
 
 class DuplicateKeyError(Exception):
-    """A unique constraint (for example users.email) was violated."""
+    """A unique constraint (for example users.email) was violated. `index` names the index when known."""
+
+    def __init__(self, index: str = "") -> None:
+        super().__init__(index)
+        self.index = index
 
 
 class UsersRepository(ABC):
@@ -53,6 +57,10 @@ class UsersRepository(ABC):
     @abstractmethod
     async def count_active_admins(self, exclude_id: str | None = None) -> int: ...
 
+    @abstractmethod
+    async def get_many(self, ids: Iterable[Any]) -> dict:
+        """{ObjectId: user document} for the ids that exist. Unknown or malformed ids are ignored."""
+
 
 class StudentsRepository(ABC):
     """Only what authentication needs. Student CRUD arrives in Phase 5."""
@@ -72,6 +80,10 @@ class StudentsRepository(ABC):
     @abstractmethod
     async def get_by_user_id(self, user_id: str) -> dict | None: ...
 
+    @abstractmethod
+    async def count_by_class(self, class_ids: Iterable[Any]) -> dict:
+        """{class ObjectId: number of ACTIVE students in that class}. Classes with none are omitted."""
+
 
 class RevokedTokensRepository(ABC):
     @abstractmethod
@@ -85,3 +97,8 @@ class RevokedTokensRepository(ABC):
 class AuditRepository(ABC):
     @abstractmethod
     async def add(self, entry: dict) -> None: ...
+
+    @abstractmethod
+    async def list(self, *, action: str | None, actor_id: Any, entity: str | None, entity_id: Any,
+                   date_from: datetime | None, date_to: datetime | None, skip: int, limit: int) -> tuple[list[dict], int]:
+        """Newest first. `action` matches exactly or as a prefix ending in '.', e.g. 'user.' matches 'user.create'."""

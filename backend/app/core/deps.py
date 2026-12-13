@@ -30,6 +30,18 @@ def get_user_service(request: Request) -> UserService:
     return request.app.state.user_service
 
 
+def get_academic_service(request: Request):
+    return request.app.state.academic
+
+
+def get_settings_service(request: Request):
+    return request.app.state.settings_service
+
+
+def get_audit_service(request: Request):
+    return request.app.state.audit
+
+
 async def bearer_token(credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)]) -> str:
     if credentials is None or credentials.scheme.lower() != "bearer" or not credentials.credentials:
         raise unauthenticated()
@@ -63,3 +75,4 @@ def require_roles(*roles: str):
 
 CurrentUser = Annotated[dict, Depends(current_user)]
 AdminUser = Annotated[dict, Depends(require_roles("admin"))]
+StaffUser = Annotated[dict, Depends(require_roles("admin", "teacher"))]

@@ -22,8 +22,11 @@ from app.core.logging import configure_logging
 from app.core.ratelimit import RateLimiter
 from app.db.client import Database
 from app.repositories.container import Repositories, build_mongo_repositories
-from app.routers import auth, health, users
+from app.routers import academic, auth, health, settings as settings_router, users
+from app.services.academic_service import AcademicService
+from app.services.audit import AuditService
 from app.services.auth_service import AuthService
+from app.services.settings_service import SettingsService
 from app.services.user_service import UserService
 from app.utils.emailer import EmailBackend, build_email_backend
 
@@ -48,6 +51,9 @@ def _wire_services(app: FastAPI, settings: Settings, repos: Repositories, email:
     app.state.limiters = build_limiters(clock)
     app.state.auth = AuthService(settings=settings, repos=repos, email=email, limiters=app.state.limiters, clock=clock)
     app.state.user_service = UserService(settings=settings, repos=repos, clock=clock)
+    app.state.audit = AuditService(repos=repos, clock=clock)
+    app.state.academic = AcademicService(repos=repos, audit=app.state.audit, clock=clock)
+    app.state.settings_service = SettingsService(repos=repos, audit=app.state.audit, academic=app.state.academic, clock=clock)
 
 
 def create_app(
@@ -116,4 +122,6 @@ def create_app(
     app.include_router(health.router)
     app.include_router(auth.router)
     app.include_router(users.router)
+    app.include_router(academic.router)
+    app.include_router(settings_router.router)
     return app

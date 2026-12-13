@@ -1,7 +1,7 @@
 """MongoDB implementations of the authentication repositories (PyMongo async)."""
 from __future__ import annotations
 
-import re
+import re  # noqa: F401  (used by audit_query and list)
 from datetime import datetime
 from typing import Any, Iterable
 
@@ -97,6 +97,13 @@ class MongoUsersRepository(UsersRepository):
             query["_id"] = {"$ne": oid}
         return await self._c.count_documents(query)
 
+    async def get_many(self, ids) -> dict:
+        oids = list({oid for oid in (to_object_id(i) for i in ids) if oid})
+        if not oids:
+            return {}
+        docs = await self._c.find({"_id": {"$in": oids}}).to_list(length=len(oids))
+        return {d["_id"]: d for d in docs}
+
 
 class MongoStudentsRepository(StudentsRepository):
     def __init__(self, db: Any) -> None:
@@ -117,6 +124,15 @@ class MongoStudentsRepository(StudentsRepository):
     async def get_by_user_id(self, user_id: str) -> dict | None:
         oid = to_object_id(user_id)
         return await self._c.find_one({"user_id": oid}) if oid else None
+
+    async def count_by_class(self, class_ids) -> dict:
+        oids = list({oid for oid in (to_object_id(i) for i in class_ids) if oid})
+        if not oids:
+            return {}
+        cursor = await self._c.aggregate(
+            [{"$match": {"class_id": {"$in": oids}, "status": "active"}}, {"$group": {"_id": "$class_id", "n": {"$sum": 1}}}]
+        )
+        return {row["_id"]: row["n"] async for row in cursor}
 
 
 class MongoRevokedTokensRepository(RevokedTokensRepository):
@@ -140,3 +156,26 @@ class MongoAuditRepository(AuditRepository):
 
     async def add(self, entry: dict) -> None:
         await self._c.insert_one(dict(entry))
+
+    async def list(self, *, action, actor_id, entity, entity_id, date_from, date_to, skip, limit):
+        query = audit_query(action=action, actor_id=actor_id, entity=entity, entity_id=entity_id,
+                            date_from=date_from, date_to=date_to)
+        total = await self._c.count_documents(query)
+        cursor = self._c.find(query).sort([("created_at", -1), ("_id", -1)]).skip(skip).limit(limit)
+        return await cursor.to_list(length=limit), total
+
+
+def audit_query(*, action, actor_id, entity, entity_id, date_from, date_to) -> dict:
+    """Shared by the MongoDB and in-memory audit repositories so both filter identically."""
+    query: dict[str, Any] = {}
+    if action:
+        query["action"] = {"$regex": "^" + re.escape(action)} if action.endswith(".") else action
+    if actor_id is not None:
+        query["actor_id"] = actor_id
+    if entity:
+        query["entity"] = entity
+    if entity_id is not None:
+        query["entity_id"] = entity_id
+    if date_from or date_to:
+        query["created_at"] = {k: v for k, v in (("$gte", date_from), ("$lt", date_to)) if v is not None}
+    return query

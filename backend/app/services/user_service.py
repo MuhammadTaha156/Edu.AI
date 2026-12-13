@@ -57,6 +57,19 @@ class UserService:
             data["department_id"] = ObjectId(data["department_id"])
         return data
 
+    async def _check_department(self, profile: dict | None, current: dict | None = None) -> None:
+        """A newly referenced department must exist and be active (keeping an existing reference is always allowed)."""
+        new_id = (profile or {}).get("department_id")
+        if new_id is None or new_id == ((current or {}).get("teacher_profile") or {}).get("department_id"):
+            return
+        department = await self.repos.departments.get(new_id)
+        if department is None:
+            raise AppError(422, "VALIDATION_ERROR", "The request data is invalid.",
+                           [{"field": "teacher_profile.department_id", "message": "Department not found.", "type": "value_error"}])
+        if department["status"] != "active":
+            raise AppError(422, "VALIDATION_ERROR", "The request data is invalid.",
+                           [{"field": "teacher_profile.department_id", "message": "That department is inactive.", "type": "value_error"}])
+
     # ------------------------------------------------------------------ create
     async def create(self, *, actor: dict, full_name: str, email: str, role: str, teacher_profile, ip: str) -> tuple[dict, str, datetime]:
         now = self.clock()
@@ -75,6 +88,7 @@ class UserService:
             "updated_at": now,
         }
         profile = self._profile_doc(teacher_profile)
+        await self._check_department(profile)
         if profile:
             doc["teacher_profile"] = profile
         try:
@@ -137,7 +151,9 @@ class UserService:
             effective_role = set_fields.get("role", target["role"])
             if effective_role != "teacher":
                 raise AppError(422, "VALIDATION_ERROR", "teacher_profile is only valid for teachers.")
-            set_fields["teacher_profile"] = self._profile_doc(changes["teacher_profile"])
+            profile = self._profile_doc(changes["teacher_profile"])
+            await self._check_department(profile, current=target)
+            set_fields["teacher_profile"] = profile
 
         if changes.get("issue_temporary_password"):
             if target["role"] == "student":
