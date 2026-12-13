@@ -22,7 +22,7 @@ const ComponentGallery = import.meta.env.DEV ? lazy(() => import('../features/de
  */
 const page = (load, props) => ({ Component: lazy(load), props })
 const BUILT_PAGES = {
-  dashboard: page(() => import('../features/shared/DashboardPage')),
+  dashboard: page(() => import('../features/dashboard/DashboardPage')),
   profile: page(() => import('../features/auth/ProfilePage')),
   'change-password': page(() => import('../features/auth/ChangePasswordPage')),
   classes: page(() => import('../features/structure/StructurePage')),

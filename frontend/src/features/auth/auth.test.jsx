@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import * as analyticsApi from '../../api/analytics'
 import * as authApi from '../../api/auth'
 import * as healthApi from '../../api/health'
 import { getToken } from '../../api/tokenStore'
@@ -9,9 +10,11 @@ import { passwordChecks, validateConfirm, validateEmail, validateNewPassword, va
 
 vi.mock('../../api/auth')
 vi.mock('../../api/health')
+vi.mock('../../api/analytics')
 
 beforeEach(() => {
   vi.resetAllMocks()
+  analyticsApi.getOverview.mockRejectedValue(apiError(503, 'SERVICE_UNAVAILABLE', 'not part of these tests'))
   healthApi.getHealth.mockResolvedValue({ status: 'ok' })
   resetSession()
 })

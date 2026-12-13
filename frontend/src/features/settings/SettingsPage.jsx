@@ -131,6 +131,50 @@ function CurrentTerm({ term, isAdmin }) {
   )
 }
 
+/** Institution time zone (IANA). It decides what "today" is for attendance, exam dates, enrollment and entry windows. */
+function InstitutionCard({ data, onSaved }) {
+  const toast = useToast()
+  const current = data.institution?.timezone ?? ''
+  const [zones] = useState(() => (typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : []))
+  const [value, setValue] = useState(current || '')
+  const [problem, setProblem] = useState('')
+  const [busy, setBusy] = useState(false)
+  const options = [{ value: '', label: 'Not set' }, ...(zones.includes(current) || !current ? [] : [{ value: current, label: current }]),
+    ...zones.map((z) => ({ value: z, label: z }))]
+
+  async function submit(event) {
+    event.preventDefault()
+    setProblem('')
+    if (!value) {
+      setProblem('Choose a time zone.')
+      return
+    }
+    setBusy(true)
+    try {
+      const saved = await settingsApi.updateSettings({ institution: { timezone: value } })
+      toast.push({ title: 'Time zone saved', message: value, tone: 'success' })
+      onSaved(saved)
+    } catch (error) {
+      const detail = error?.code === 'VALIDATION_ERROR' ? error.details?.[0]?.message?.replace(/^Value error, /, '') : null
+      setProblem(detail || friendlyError(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card>
+      <CardHeader title="Institution" subtitle="The institution's time zone decides what “today” is: future dates, entry windows for study hours and participation, and enrollment dates." />
+      <form noValidate onSubmit={submit} aria-label="Institution" className="space-y-space-md">
+        <Select label="Time zone" value={value} onChange={(e) => setValue(e.target.value)} options={options}
+          hint={current ? `Currently ${current}.` : 'Not set: any date that is today somewhere in the world is accepted.'} />
+        {problem ? <Notice tone="error">{problem}</Notice> : null}
+        <Button type="submit" loading={busy} disabled={!value || value === current}>Save</Button>
+      </form>
+    </Card>
+  )
+}
+
 function AdminSettings({ data, replace }) {
   return (
     <div className="space-y-space-lg">
@@ -148,6 +192,7 @@ function AdminSettings({ data, replace }) {
         <Notice key={w} tone="warning">{w}</Notice>
       ))}
       <CurrentTerm term={data.current_term} isAdmin />
+      <InstitutionCard key={data.institution?.timezone ?? 'unset'} data={data} onSaved={replace} />
       {GROUP_ORDER.map((group) => (
         <GroupCard key={`${group}:${JSON.stringify(data[group])}`} group={group} data={data[group]} onSaved={replace}
           extra={group === 'risk_policy' ? <Badge variant="primary">Version {data.risk_policy.version}</Badge> : null} />

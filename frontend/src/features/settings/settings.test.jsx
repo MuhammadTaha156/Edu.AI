@@ -130,6 +130,24 @@ describe('settings page (administrator)', () => {
   })
 })
 
+describe('institution time zone', () => {
+  it('warns while unset, then saves the chosen IANA zone', async () => {
+    authApi.getMe.mockResolvedValue(meFixture({ role: 'admin' }))
+    const warning = 'The institution time zone is not set.'
+    settingsApi.getSettings.mockResolvedValue({ ...ADMIN, institution: { timezone: null }, warnings: [warning] })
+    settingsApi.updateSettings.mockResolvedValue({ ...ADMIN, institution: { timezone: 'Europe/London' }, warnings: [] })
+    renderApp('/settings', { token: 'live' })
+    const form = within(await screen.findByRole('form', { name: 'Institution' }))
+    expect(screen.getByText(warning)).toBeInTheDocument()
+    expect(form.getByRole('button', { name: 'Save' })).toBeDisabled()
+    await userEvent.selectOptions(form.getByLabelText('Time zone'), 'Europe/London')
+    await userEvent.click(form.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(settingsApi.updateSettings).toHaveBeenCalledWith({ institution: { timezone: 'Europe/London' } }))
+    expect(await screen.findByText('Currently Europe/London.')).toBeInTheDocument()
+    expect(screen.queryByText(warning)).not.toBeInTheDocument()
+  })
+})
+
 describe('settings page (teacher and student)', () => {
   it.each(['teacher', 'student'])('shows the %s a read-only view of the thresholds', async (role) => {
     authApi.getMe.mockResolvedValue(meFixture({ role }))

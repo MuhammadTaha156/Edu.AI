@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import * as analyticsApi from '../api/analytics'
 import * as authApi from '../api/auth'
 import * as recordsApi from '../api/records'
 import * as healthApi from '../api/health'
@@ -9,10 +10,12 @@ import { apiError, meFixture, renderApp, resetSession } from '../tests/helpers'
 
 vi.mock('../api/auth')
 vi.mock('../api/health')
+vi.mock('../api/analytics')
 vi.mock('../api/records') // the student dashboard's study-hours card
 
 beforeEach(() => {
   vi.resetAllMocks()
+  analyticsApi.getOverview.mockRejectedValue(apiError(503, 'SERVICE_UNAVAILABLE', 'not part of these tests'))
   recordsApi.getStudyHours.mockResolvedValue({ items: [], rules: { study_hours_max: 80, study_hours_step: 0.5 } })
   healthApi.getHealth.mockResolvedValue({ status: 'ok' }) // the dev sidebar panel polls /health
   resetSession()

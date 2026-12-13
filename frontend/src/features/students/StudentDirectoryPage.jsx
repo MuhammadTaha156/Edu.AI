@@ -54,8 +54,8 @@ function ConfirmStatus({ student, onClose, onDone }) {
       <div className="space-y-space-sm">
         <p className="text-body-md text-on-surface">
           {deactivating
-            ? 'The student is removed from rosters and cannot receive new attendance or marks. Nothing is deleted: their records stay and can be reactivated.'
-            : 'The student appears in class rosters again.'}
+            ? 'The student is removed from rosters and cannot receive new attendance or marks. If they have signed up, their sign-in account is deactivated too and their sessions end. Nothing is deleted: records and the audit history stay, and both can be reactivated.'
+            : 'The student appears in class rosters again. A sign-in account that was deactivated together with the record is reactivated; an account an administrator disabled separately stays disabled.'}
         </p>
         {failure ? <Notice tone="error">{failure}</Notice> : null}
       </div>

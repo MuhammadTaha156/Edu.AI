@@ -2,14 +2,17 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as academicApi from '../../api/academic'
+import * as analyticsApi from '../../api/analytics'
 import * as authApi from '../../api/auth'
 import * as healthApi from '../../api/health'
 import * as recordsApi from '../../api/records'
+import { studentOverview, teacherOverview } from '../../tests/dashboardFixtures'
 import { apiError, meFixture, renderApp, resetSession } from '../../tests/helpers'
 import { addDays, mondayOf, monthStart } from '../records/format'
 
 vi.mock('../../api/auth')
 vi.mock('../../api/health')
+vi.mock('../../api/analytics')
 vi.mock('../../api/records')
 vi.mock('../../api/settings')
 vi.mock('../../api/academic', async (importOriginal) => {
@@ -22,6 +25,7 @@ const RULES = { study_hours_max: 80, study_hours_step: 0.5 }
 
 beforeEach(() => {
   vi.resetAllMocks()
+  analyticsApi.getOverview.mockResolvedValue(studentOverview())
   healthApi.getHealth.mockResolvedValue({ status: 'ok' })
   resetSession()
 })
@@ -42,7 +46,8 @@ describe('log study hours (student dashboard)', () => {
     authApi.getMe.mockResolvedValue(meFixture({ role: 'student' }))
     recordsApi.getStudyHours.mockResolvedValue({ items, rules: RULES })
     renderApp('/dashboard', { token: 'live' })
-    return screen.findByRole('form', { name: 'Log study hours' })
+    // The card sits inside the student dashboard, which also loads the chart library chunk: allow for a slow first import.
+    return screen.findByRole('form', { name: 'Log study hours' }, { timeout: 10000 })
   }
 
   it('validates the value and steps, then saves for this week', async () => {
@@ -94,9 +99,10 @@ describe('log study hours (student dashboard)', () => {
 
   it('is not shown to staff dashboards', async () => {
     authApi.getMe.mockResolvedValue(meFixture({ role: 'teacher' }))
+    analyticsApi.getOverview.mockResolvedValue(teacherOverview())
     renderApp('/dashboard', { token: 'live' })
     expect(await screen.findByRole('heading', { level: 1, name: 'Teacher Dashboard' })).toBeInTheDocument()
-    expect(await screen.findByText('Planned: Phase 6')).toBeInTheDocument()
+    expect(await screen.findByText('Assigned Students')).toBeInTheDocument()
     expect(screen.queryByRole('form', { name: 'Log study hours' })).not.toBeInTheDocument()
   })
 })
