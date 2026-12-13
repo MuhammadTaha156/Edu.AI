@@ -90,6 +90,17 @@ Settings tab card style in the export.
 | Assignments & Examinations | `edu.ai_assignments_examinations` | The pill tabs are the sidebar's Assignments and Examinations pages. "Upcoming" and "Scheduled" are not built (no exam scheduling in v1). Letter grades are replaced by the D-04 category badge. The grade-tier tiles are omitted, because no grade scale exists. Marks entry opens per assignment in a dialog instead of a fixed side panel. |
 | Log study hours card, Class Participation grid | design additions (D-03) | Built from Card, Select, Input, Badge and the table pattern. The participation rubric is shown as chips beside the grid. |
 
+## Phase 6 dashboards
+
+All three follow their Stitch layouts: KPI row, two chart rows, then the activity and attention panels. The differences are
+listed in `docs/testing/phase6_report.md` section 6. In short:
+- No risk levels or predicted scores are shown while ML is pending, and the attention list is labelled "Needing Attention".
+- Attendance uses Present/Absent/Leave.
+- A comparison appears only when both values exist.
+- Every chart has a screen-reader table with the same values.
+- The student dashboard adds the subject-wise chart (B-03) and keeps the Log study hours card.
+- Settings gains an "Institution" card for the time zone.
+
 ## Decisions applied that are still "Proposed default"
 
 D-10 (navigation matrix), D-12 (token source), D-13 (single name "Performance Analytics"), D-09 (Student ID shown as `STU-YYYY-NNNN` example only; the form

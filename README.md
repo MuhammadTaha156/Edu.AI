@@ -10,9 +10,10 @@ AI-powered student performance prediction and academic analytics platform (unive
 
 ## Status
 
-Phases 1 to 4 (foundation, UI shell, authentication and RBAC, database design and academic structure) are complete.
-Phase 5 (students, class rosters, attendance, assignments, examinations, academic history, study hours and participation)
-is implemented and awaiting approval; see `docs/testing/phase5_report.md`.
+Phases 1 to 5 (foundation, UI shell, authentication and RBAC, academic structure, core academic records) are complete.
+Phase 6 (role dashboards, institution time zone, coordinated student/account deactivation) is implemented and awaiting
+approval; see `docs/testing/phase6_report.md`. After installing, an administrator should set the institution time zone in
+Settings → Institution: until it is set, any date that is today somewhere in the world counts as today.
 Machine-learning work is **pending**: scikit-learn and SHAP are blocked by Windows Smart App Control on the
 development machine (`docs/testing/environment_check.md`). Smart App Control is not to be disabled.
 
