@@ -9,8 +9,11 @@ import ProfilePage from '../features/auth/ProfilePage'
 import ResetPasswordPage from '../features/auth/ResetPasswordPage'
 import VerifyEmailPage from '../features/auth/VerifyEmailPage'
 import NotFoundPage from '../features/shared/NotFoundPage'
+import SettingsPage from '../features/settings/SettingsPage'
 import PlaceholderPage from '../features/shared/PlaceholderPage'
 import RouteErrorPage from '../features/shared/RouteErrorPage'
+import StructurePage from '../features/structure/StructurePage'
+import UsersPage from '../features/users/UsersPage'
 import { IndexRedirect, ProtectedRoute, PublicOnlyRoute, RoleRoute } from './guards'
 import { EXTRA_PAGES, NAV_ITEMS, titleFor } from './navigation'
 
@@ -21,6 +24,9 @@ const ComponentGallery = import.meta.env.DEV ? lazy(() => import('../features/de
 const BUILT_PAGES = {
   profile: ProfilePage,
   'change-password': ChangePasswordPage,
+  classes: StructurePage,
+  users: UsersPage,
+  settings: SettingsPage,
 }
 
 /** One route per page in the navigation table, guarded by the roles allowed to see it. */

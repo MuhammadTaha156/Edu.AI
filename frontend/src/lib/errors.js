@@ -23,7 +23,8 @@ export function friendlyError(error, fallback = 'Something went wrong. Try again
  */
 export function fieldErrors(error, fieldMap = {}) {
   const result = {}
-  if (error?.code !== 'VALIDATION_ERROR') return result
+  // Validation errors, and conflicts that name a field (for example a duplicate department code).
+  if (error?.code !== 'VALIDATION_ERROR' && error?.code !== 'CONFLICT') return result
   for (const detail of error.details ?? []) {
     const name = fieldMap[detail.field] ?? detail.field
     if (name && !result[name]) result[name] = detail.message

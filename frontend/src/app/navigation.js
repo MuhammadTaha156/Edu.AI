@@ -50,10 +50,11 @@ export const NAV_ITEMS = [
     icon: 'class',
     roles: [ADMIN, TEACHER],
     phase: 4,
-    title: 'Classes',
+    title: { admin: 'Classes', teacher: 'My Classes' },
     summary: 'Classes with their teachers and subjects. Admins manage; teachers see their own classes.',
     design: null,
-    endpoints: ['GET /api/v1/classes', 'POST /api/v1/classes', 'GET /api/v1/classes/{class_id}/students'],
+    // The class roster (GET /api/v1/classes/{class_id}/students) moves to Phase 5 with student records.
+    endpoints: ['GET /api/v1/classes', 'POST /api/v1/classes', 'GET /api/v1/classes/{class_id}', 'PATCH /api/v1/classes/{class_id}'],
   },
   {
     key: 'attendance',
