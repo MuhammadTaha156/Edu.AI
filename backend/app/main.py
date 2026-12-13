@@ -22,8 +22,13 @@ from app.core.logging import configure_logging
 from app.core.ratelimit import RateLimiter
 from app.db.client import Database
 from app.repositories.container import Repositories, build_mongo_repositories
-from app.routers import academic, auth, health, settings as settings_router, users
+from app.routers import academic, auth, health, records, settings as settings_router, students, users
+from app.services.academic_records_service import AcademicRecordsService
 from app.services.academic_service import AcademicService
+from app.services.assignments_service import AssignmentsService
+from app.services.attendance_service import AttendanceService
+from app.services.engagement_service import EngagementService
+from app.services.students_service import StudentsService
 from app.services.audit import AuditService
 from app.services.auth_service import AuthService
 from app.services.settings_service import SettingsService
@@ -54,6 +59,12 @@ def _wire_services(app: FastAPI, settings: Settings, repos: Repositories, email:
     app.state.audit = AuditService(repos=repos, clock=clock)
     app.state.academic = AcademicService(repos=repos, audit=app.state.audit, clock=clock)
     app.state.settings_service = SettingsService(repos=repos, audit=app.state.audit, academic=app.state.academic, clock=clock)
+    common = {"repos": repos, "audit": app.state.audit, "settings": app.state.settings_service, "clock": clock}
+    app.state.students = StudentsService(**common)
+    app.state.attendance = AttendanceService(**common)
+    app.state.assignments = AssignmentsService(**common)
+    app.state.academic_records = AcademicRecordsService(**common)
+    app.state.engagement = EngagementService(**common)
 
 
 def create_app(
@@ -124,4 +135,6 @@ def create_app(
     app.include_router(users.router)
     app.include_router(academic.router)
     app.include_router(settings_router.router)
+    app.include_router(students.router)
+    app.include_router(records.router)
     return app

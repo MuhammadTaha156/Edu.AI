@@ -11,6 +11,8 @@ from typing import Any, Iterable
 
 from bson import ObjectId
 from bson.errors import InvalidId
+from pymongo import UpdateOne
+from pymongo.errors import BulkWriteError
 from pymongo.errors import DuplicateKeyError as PyMongoDuplicateKeyError
 
 from app.repositories.base import DuplicateKeyError
@@ -73,6 +75,42 @@ class CollectionRepository:
         stored = dict(doc)
         stored["_id"] = result.inserted_id
         return stored
+
+    async def find(self, query: dict, sort: list[tuple[str, int]] | None = None, limit: int = 0) -> list[dict]:
+        cursor = self._c.find(query)
+        if sort:
+            cursor = cursor.sort(sort + [("_id", 1)])
+        if limit:
+            cursor = cursor.limit(limit)
+        return await cursor.to_list(length=limit or None)
+
+    async def aggregate(self, pipeline: list[dict]) -> list[dict]:
+        cursor = await self._c.aggregate(pipeline)
+        return [row async for row in cursor]
+
+    async def bulk_upsert(self, operations: list[tuple[dict, dict]]) -> dict[str, int]:
+        """One round trip for many `(filter, update)` upserts (an attendance sheet, a marks grid)."""
+        if not operations:
+            return {"matched": 0, "modified": 0, "upserted": 0}
+        try:
+            result = await self._c.bulk_write([UpdateOne(f, u, upsert=True) for f, u in operations], ordered=True)
+        except BulkWriteError as exc:
+            first = (exc.details.get("writeErrors") or [{}])[0]
+            if first.get("code") == 11000:
+                match = re.search(r"index: (\S+)", first.get("errmsg", ""))
+                raise DuplicateKeyError(match.group(1) if match else "") from None
+            raise
+        except PyMongoDuplicateKeyError as exc:
+            raise DuplicateKeyError(index_name_from(exc)) from None
+        return {"matched": result.matched_count, "modified": result.modified_count, "upserted": result.upserted_count}
+
+    async def update_where(self, query: dict, update: dict) -> int:
+        """Raw update_one with any update document ($set, $inc, $push ...). Returns the number matched."""
+        try:
+            result = await self._c.update_one(query, update)
+        except PyMongoDuplicateKeyError as exc:
+            raise DuplicateKeyError(index_name_from(exc)) from None
+        return result.matched_count
 
     async def update(self, doc_id: Any, set_fields: dict | None = None, unset_fields: Iterable[str] = (),
                      where: dict | None = None) -> bool:

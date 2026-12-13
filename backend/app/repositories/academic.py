@@ -41,6 +41,10 @@ class TermsRepository(CollectionRepository):
         except PyMongoDuplicateKeyError as exc:
             raise DuplicateKeyError(index_name_from(exc)) from None
 
+    async def covering(self, day: datetime) -> dict | None:
+        """The term whose date range includes `day` (terms never overlap, so there is at most one)."""
+        return await self.find_one({"start_date": {"$lte": day}, "end_date": {"$gte": day}})
+
     async def academic_year_exists(self, academic_year: str) -> bool:
         return await self.exists({"academic_year": academic_year})
 

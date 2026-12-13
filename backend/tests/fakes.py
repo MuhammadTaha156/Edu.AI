@@ -128,8 +128,11 @@ class MemoryUsersRepository(UsersRepository):
 
 
 class MemoryStudentsRepository(StudentsRepository):
-    def __init__(self) -> None:
-        self.docs: dict[ObjectId, dict] = {}
+    """Phase 3 authentication view of the students collection. `docs` is the SAME dict the Phase 5 student records
+    repository reads and writes (the in-memory `students` collection), so both always see the same students."""
+
+    def __init__(self, docs: dict | None = None) -> None:
+        self.docs: dict[ObjectId, dict] = docs if docs is not None else {}
 
     def add(self, *, student_code: str, email: str, full_name: str = "Test Student", status: str = "active", user_id=None) -> dict:
         doc = {"_id": ObjectId(), "student_code": student_code, "email": email, "full_name": full_name, "status": status, "user_id": user_id}
@@ -188,8 +191,11 @@ class MemoryAuditRepository(AuditRepository):
         self.entries: list[dict] = []
 
     async def add(self, entry: dict) -> None:
+        import bson
+
         stored = copy.deepcopy(entry)
         stored.setdefault("_id", ObjectId())
+        bson.encode(stored)  # the real collection would refuse what BSON cannot encode
         self.entries.append(stored)
 
     async def list(self, *, action, actor_id, entity, entity_id, date_from, date_to, skip, limit):
@@ -210,7 +216,7 @@ def build_memory_repositories() -> Repositories:
     db = MemoryDatabase()
     repos = Repositories(
         users=MemoryUsersRepository(),
-        students=MemoryStudentsRepository(),
+        students=MemoryStudentsRepository(db["students"].docs),
         revoked_tokens=MemoryRevokedTokensRepository(),
         audit=MemoryAuditRepository(),
         **build_academic_repositories(db),

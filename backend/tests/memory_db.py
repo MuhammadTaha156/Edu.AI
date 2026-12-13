@@ -16,12 +16,18 @@ import re
 from types import SimpleNamespace
 from typing import Any
 
+import bson
 from bson import ObjectId
 from pymongo.errors import DuplicateKeyError
 
 from app.db.indexes import ALL_INDEXES
 
 _MISSING = object()
+
+
+def _encodable(doc: dict) -> None:
+    """MongoDB stores BSON only: refuse what the real driver would refuse (for example a bare datetime.date)."""
+    bson.encode(doc)
 
 
 def _get(doc: Any, path: str) -> Any:
@@ -151,6 +157,172 @@ def _sort_key_cmp(spec: list[tuple[str, int]]):
     return functools.cmp_to_key(cmp)
 
 
+# ------------------------------------------------------------------------------------------- aggregation
+# The subset of the aggregation framework the repositories use. Real-MongoDB contract tests run the same
+# pipelines against Atlas, so this cannot silently drift.
+#   stages:       $match, $group, $sort, $skip, $limit, $unwind (string form), $project (inclusion and expressions), $count
+#   expressions:  "$field.path", literals, $divide, $multiply, $add, $subtract, $cond [if, then, else], $eq, $in, $ifNull
+#   accumulators: $sum, $avg, $min, $max, $first, $last, $push, $addToSet
+
+
+class _AsyncRows:
+    def __init__(self, rows: list[dict]):
+        self._rows = rows
+
+    def __aiter__(self):
+        self._it = iter(self._rows)
+        return self
+
+    async def __anext__(self):
+        try:
+            return next(self._it)
+        except StopIteration:
+            raise StopAsyncIteration from None
+
+    async def to_list(self, length: int | None = None):
+        return list(self._rows)
+
+
+def _expr(doc: dict, e: Any) -> Any:
+    if isinstance(e, str) and e.startswith("$"):
+        v = _get(doc, e[1:])
+        return None if v is _MISSING else v
+    if isinstance(e, dict) and len(e) == 1:
+        (op, args), = e.items()
+        if op == "$divide":
+            a, b = (_expr(doc, x) for x in args)
+            return None if a is None or not b else a / b
+        if op == "$multiply":
+            vals = [_expr(doc, x) for x in args]
+            if any(v is None for v in vals):
+                return None
+            out = 1
+            for v in vals:
+                out *= v
+            return out
+        if op == "$add":
+            vals = [_expr(doc, x) for x in args]
+            return None if any(v is None for v in vals) else sum(vals)
+        if op == "$subtract":
+            a, b = (_expr(doc, x) for x in args)
+            return None if a is None or b is None else a - b
+        if op == "$cond":
+            cond, then, other = args if isinstance(args, list) else (args["if"], args["then"], args["else"])
+            return _expr(doc, then) if _expr(doc, cond) else _expr(doc, other)
+        if op == "$eq":
+            a, b = (_expr(doc, x) for x in args)
+            return a == b
+        if op == "$in":
+            a, b = _expr(doc, args[0]), _expr(doc, args[1])
+            return a in (b or [])
+        if op == "$ifNull":
+            a = _expr(doc, args[0])
+            return _expr(doc, args[1]) if a is None else a
+        if not op.startswith("$"):
+            return {op: _expr(doc, args)}
+        raise NotImplementedError(op)
+    if isinstance(e, dict):
+        return {k: _expr(doc, v) for k, v in e.items()}
+    return e
+
+
+def _accumulate(op: str, values: list[Any]) -> Any:
+    present = [v for v in values if v is not None]
+    if op == "$sum":
+        return sum(v for v in present if isinstance(v, (int, float)) and not isinstance(v, bool))
+    if op == "$avg":
+        nums = [v for v in present if isinstance(v, (int, float)) and not isinstance(v, bool)]
+        return sum(nums) / len(nums) if nums else None
+    if op == "$min":
+        return min(present) if present else None
+    if op == "$max":
+        return max(present) if present else None
+    if op == "$first":
+        return values[0] if values else None
+    if op == "$last":
+        return values[-1] if values else None
+    if op == "$push":
+        return list(values)
+    if op == "$addToSet":
+        out: list = []
+        for v in values:
+            if v not in out:
+                out.append(v)
+        return out
+    raise NotImplementedError(op)
+
+
+def _hashable(v: Any) -> Any:
+    if isinstance(v, dict):
+        return tuple(sorted((k, _hashable(x)) for k, x in v.items()))
+    if isinstance(v, list):
+        return tuple(_hashable(x) for x in v)
+    return v
+
+
+def run_pipeline(docs: list[dict], pipeline: list[dict]) -> list[dict]:
+    for stage in pipeline:
+        (name, spec), = stage.items()
+        if name == "$match":
+            docs = [d for d in docs if matches(d, spec)]
+        elif name == "$group":
+            groups: dict[Any, dict] = {}
+            members: dict[Any, list[dict]] = {}
+            for d in docs:
+                key = _expr(d, spec["_id"])
+                h = _hashable(key)
+                if h not in groups:
+                    groups[h] = {"_id": key}
+                    members[h] = []
+                members[h].append(d)
+            out = []
+            for h, row in groups.items():
+                for field, acc in spec.items():
+                    if field == "_id":
+                        continue
+                    (op, arg), = acc.items()
+                    row[field] = _accumulate(op, [_expr(m, arg) for m in members[h]])
+                out.append(row)
+            docs = out
+        elif name == "$sort":
+            docs = sorted(docs, key=_sort_key_cmp(list(spec.items())))
+        elif name == "$skip":
+            docs = docs[spec:]
+        elif name == "$limit":
+            docs = docs[:spec]
+        elif name == "$unwind":
+            path = spec[1:] if isinstance(spec, str) else spec["path"][1:]
+            out = []
+            for d in docs:
+                values = _get(d, path)
+                if isinstance(values, list):
+                    for v in values:
+                        nd = copy.deepcopy(d)
+                        _set(nd, path, v)
+                        out.append(nd)
+            docs = out
+        elif name == "$project":
+            out = []
+            for d in docs:
+                row = {} if spec.get("_id", 1) == 0 else {"_id": d.get("_id")}
+                for field, val in spec.items():
+                    if field == "_id":
+                        continue
+                    if val in (1, True):
+                        v = _get(d, field)
+                        if v is not _MISSING:
+                            _set(row, field, v)
+                    elif val not in (0, False):
+                        _set(row, field, _expr(d, val))
+                out.append(row)
+            docs = out
+        elif name == "$count":
+            docs = [{spec: len(docs)}] if docs else []
+        else:
+            raise NotImplementedError(name)
+    return docs
+
+
 class MemoryCursor:
     def __init__(self, docs: list[dict]):
         self._docs = docs
@@ -218,6 +390,7 @@ class MemoryCollection:
     async def insert_one(self, doc: dict):
         stored = copy.deepcopy(doc)
         stored.setdefault("_id", ObjectId())
+        _encodable(stored)
         if stored["_id"] in self.docs:
             raise DuplicateKeyError(f"E11000 duplicate key error collection: test.{self.name} index: _id_ dup key", 11000)
         self._check_unique(stored)
@@ -236,10 +409,27 @@ class MemoryCollection:
     async def count_documents(self, query: dict | None = None) -> int:
         return sum(1 for d in self.docs.values() if matches(d, query))
 
+    async def aggregate(self, pipeline: list[dict]):
+        """Like PyMongo's async aggregate: awaiting it returns an async-iterable cursor."""
+        return _AsyncRows(run_pipeline([copy.deepcopy(d) for d in self.docs.values()], pipeline))
+
+    async def bulk_write(self, requests: list, ordered: bool = True):
+        """UpdateOne requests only (what the repositories send). Reads the request's filter, update and upsert flag."""
+        matched = modified = upserted = 0
+        for req in requests:
+            result = await self.update_one(req._filter, req._doc, upsert=req._upsert)
+            matched += result.matched_count
+            modified += result.modified_count
+            upserted += int(result.upserted_id is not None)
+        return SimpleNamespace(matched_count=matched, modified_count=modified, upserted_count=upserted)
+
     def _apply(self, doc: dict, update: dict, inserting: bool) -> dict:
         new = copy.deepcopy(doc)
         for path, value in update.get("$set", {}).items():
             _set(new, path, value)
+        for path, value in update.get("$inc", {}).items():
+            current = _get(new, path)
+            _set(new, path, (0 if current is _MISSING or current is None else current) + value)
         for path in update.get("$unset", {}):
             _unset(new, path)
         if inserting:
@@ -251,6 +441,7 @@ class MemoryCollection:
         for doc_id, doc in self.docs.items():
             if matches(doc, query):
                 new = self._apply(doc, update, inserting=False)
+                _encodable(new)
                 self._check_unique(new, ignore_id=doc_id)
                 modified = new != doc
                 self.docs[doc_id] = new
@@ -259,6 +450,7 @@ class MemoryCollection:
             base = {k: v for k, v in query.items() if not k.startswith("$") and not isinstance(v, dict)}
             new = self._apply(base, update, inserting=True)
             new.setdefault("_id", ObjectId())
+            _encodable(new)
             self._check_unique(new)
             self.docs[new["_id"]] = new
             return SimpleNamespace(matched_count=0, modified_count=0, upserted_id=new["_id"])

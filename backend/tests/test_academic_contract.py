@@ -61,9 +61,10 @@ def test_ttl_indexes_have_the_documented_lifetimes():
     assert ttl["ttl_revoked_expires"] == 0 and ttl["ttl_notifications_180d"] == 180 * 24 * 3600
 
 
-def test_validators_exist_only_for_phase_4_collections_so_existing_documents_are_never_rejected():
-    assert set(VALIDATORS) == {"departments", "subjects", "academic_terms", "classes", "system_settings"}
-    assert "users" not in VALIDATORS and "students" not in VALIDATORS
+def test_validators_exist_only_for_academic_collections_so_existing_auth_documents_are_never_rejected():
+    assert set(VALIDATORS) == {"departments", "subjects", "academic_terms", "classes", "system_settings",
+                               "students", "attendance", "assignments", "academic_records", "student_engagement"}
+    assert not {"users", "revoked_tokens", "audit_logs"} & set(VALIDATORS)
 
 
 def test_default_settings_satisfy_the_validator_shape():

@@ -9,8 +9,10 @@ Notes
 - Case-insensitive uniqueness (department names, class names) uses a collation with strength 2.
 - The in-memory test database builds its unique constraints from these same definitions, so tests enforce
   exactly what production enforces.
-- Validators are applied only to the collections introduced in Phase 4. The authentication collections created in
-  Phase 3 keep no validator so existing documents are never rejected on update; their rules live in the API layer.
+- Validators are applied to the academic collections (Phase 4: structure and settings; Phase 5: students,
+  attendance, assignments, academic records, engagement). Each was added while its collection was still empty in the
+  real database. `users`, `revoked_tokens`, `audit_logs` and the later-phase collections keep no validator, so existing
+  documents are never rejected on update; their rules live in the API layer.
 """
 from __future__ import annotations
 
@@ -177,6 +179,107 @@ VALIDATORS: dict[str, dict] = {
             "subject_ids": {"bsonType": "array", "maxItems": 30, "items": {"bsonType": "objectId"}},
             "status": _STATUS,
             **_STAMPS,
+        },
+    }},
+    # ------------------------------------------------------------------ Phase 5 (these collections were empty when added)
+    "students": {"$jsonSchema": {
+        "bsonType": "object",
+        "required": ["student_code", "full_name", "email", "department_id", "class_id", "semester", "program",
+                     "enrollment_date", "status", "created_at", "updated_at"],
+        "properties": {
+            "student_code": {"bsonType": "string", "pattern": "^STU-[0-9]{4}-[0-9]{4,}$"},
+            "user_id": {"bsonType": ["objectId", "null"]},
+            "full_name": {"bsonType": "string", "minLength": 2, "maxLength": 100},
+            "email": {"bsonType": "string", "minLength": 3, "maxLength": 254},
+            "phone": {"bsonType": ["string", "null"], "maxLength": 32},
+            "address": {"bsonType": ["string", "null"], "maxLength": 300},
+            "department_id": {"bsonType": "objectId"},
+            "class_id": {"bsonType": "objectId"},
+            "program": {"bsonType": "string", "minLength": 1, "maxLength": 80},
+            "semester": {**_INT, "minimum": 1, "maximum": 12},
+            "enrollment_date": {"bsonType": "date"},
+            "status": _STATUS,
+            **_STAMPS,
+        },
+    }},
+    "attendance": {"$jsonSchema": {
+        "bsonType": "object",
+        "required": ["student_id", "class_id", "subject_id", "term_id", "date", "status", "recorded_by", "recorded_at"],
+        "properties": {
+            "student_id": {"bsonType": "objectId"},
+            "class_id": {"bsonType": "objectId"},
+            "subject_id": {"bsonType": "objectId"},
+            "term_id": {"bsonType": "objectId"},
+            "date": {"bsonType": "date"},
+            "status": {"enum": ["present", "absent", "leave"]},
+            "recorded_by": {"bsonType": "objectId"},
+            "recorded_at": {"bsonType": "date"},
+        },
+    }},
+    "assignments": {"$jsonSchema": {
+        "bsonType": "object",
+        "required": ["title", "class_id", "subject_id", "term_id", "maximum_marks", "deadline", "scores", "created_by",
+                     "created_at", "updated_at"],
+        "properties": {
+            "title": {"bsonType": "string", "minLength": 2, "maxLength": 120},
+            "description": {"bsonType": ["string", "null"], "maxLength": 2000},
+            "class_id": {"bsonType": "objectId"},
+            "subject_id": {"bsonType": "objectId"},
+            "term_id": {"bsonType": "objectId"},
+            "maximum_marks": {**_NUMBER, "minimum": 0, "exclusiveMinimum": True, "maximum": 1000},
+            "deadline": {"bsonType": "date"},
+            "scores": {"bsonType": "array", "maxItems": 300, "items": {
+                "bsonType": "object",
+                "required": ["student_id", "marks_obtained", "graded_by", "graded_at"],
+                "properties": {
+                    "student_id": {"bsonType": "objectId"},
+                    "marks_obtained": {**_NUMBER, "minimum": 0},
+                    "submitted_at": {"bsonType": ["date", "null"]},
+                    "graded_by": {"bsonType": "objectId"},
+                    "graded_at": {"bsonType": "date"},
+                },
+            }},
+            "created_by": {"bsonType": "objectId"},
+            **_STAMPS,
+        },
+    }},
+    "academic_records": {"$jsonSchema": {
+        "bsonType": "object",
+        "required": ["student_id", "subject_id", "class_id", "term_id", "semester", "academic_year", "exam_type", "exam_title",
+                     "exam_date", "exam_group_id", "marks_obtained", "total_marks", "recorded_by", "recorded_at"],
+        "properties": {
+            "student_id": {"bsonType": "objectId"},
+            "subject_id": {"bsonType": "objectId"},
+            "class_id": {"bsonType": "objectId"},
+            "term_id": {"bsonType": "objectId"},
+            "semester": {**_INT, "minimum": 1, "maximum": 12},
+            "academic_year": {"bsonType": "string", "pattern": "^[0-9]{4}-[0-9]{2}$"},
+            "exam_type": {"enum": ["quiz", "midterm", "final", "previous"]},
+            "exam_title": {"bsonType": "string", "minLength": 2, "maxLength": 120},
+            "exam_date": {"bsonType": "date"},
+            "exam_group_id": {"bsonType": "string", "minLength": 8, "maxLength": 64},
+            "marks_obtained": {**_NUMBER, "minimum": 0},
+            "total_marks": {**_NUMBER, "minimum": 0, "exclusiveMinimum": True, "maximum": 1000},
+            "recorded_by": {"bsonType": "objectId"},
+            "recorded_at": {"bsonType": "date"},
+        },
+    }},
+    "student_engagement": {"$jsonSchema": {
+        "bsonType": "object",
+        "required": ["student_id", "metric", "value", "period_start", "period_end", "term_id", "source", "recorded_by",
+                     "recorded_at", "updated_at", "revision"],
+        "properties": {
+            "student_id": {"bsonType": "objectId"},
+            "metric": {"enum": ["study_hours_per_week", "class_participation"]},
+            "value": {**_NUMBER, "minimum": 0, "maximum": 168},
+            "period_start": {"bsonType": "date"},
+            "period_end": {"bsonType": "date"},
+            "term_id": {"bsonType": "objectId"},
+            "class_id": {"bsonType": ["objectId", "null"]},
+            "subject_id": {"bsonType": ["objectId", "null"]},
+            "source": {"enum": ["student_self_report", "teacher_observation", "admin_correction"]},
+            "recorded_by": {"bsonType": "objectId"},
+            "revision": {**_INT, "minimum": 1},
         },
     }},
     "system_settings": {"$jsonSchema": {

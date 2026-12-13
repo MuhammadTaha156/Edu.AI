@@ -10,6 +10,13 @@ from app.repositories.academic import (
     SubjectsRepository,
     TermsRepository,
 )
+from app.repositories.records import (
+    AcademicRecordsRepository,
+    AssignmentsRepository,
+    AttendanceRepository,
+    EngagementRepository,
+    StudentRecordsRepository,
+)
 from app.repositories.base import AuditRepository, RevokedTokensRepository, StudentsRepository, UsersRepository
 from app.repositories.mongo import (
     MongoAuditRepository,
@@ -30,16 +37,26 @@ class Repositories:
     terms: TermsRepository
     classes: ClassesRepository
     settings: SettingsRepository
+    student_records: StudentRecordsRepository
+    attendance: AttendanceRepository
+    assignments: AssignmentsRepository
+    academic_records: AcademicRecordsRepository
+    engagement: EngagementRepository
 
 
 def build_academic_repositories(db: Any) -> dict[str, Any]:
-    """The Phase 4 repositories work on anything with MongoDB's collection API (real or in-memory)."""
+    """The Phase 4 and Phase 5 repositories work on anything with MongoDB's collection API (real or in-memory)."""
     return {
         "departments": DepartmentsRepository(db["departments"]),
         "subjects": SubjectsRepository(db["subjects"]),
         "terms": TermsRepository(db["academic_terms"]),
         "classes": ClassesRepository(db["classes"]),
         "settings": SettingsRepository(db["system_settings"]),
+        "student_records": StudentRecordsRepository(db["students"]),
+        "attendance": AttendanceRepository(db["attendance"]),
+        "assignments": AssignmentsRepository(db["assignments"]),
+        "academic_records": AcademicRecordsRepository(db["academic_records"]),
+        "engagement": EngagementRepository(db["student_engagement"]),
     }
 
 

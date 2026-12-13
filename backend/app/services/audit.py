@@ -6,7 +6,7 @@ callers must never put passwords, tokens, token hashes or connection details in 
 from __future__ import annotations
 
 import logging
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from app.core.clock import Clock
@@ -26,7 +26,7 @@ class AuditService:
 
     async def record(self, action: str, *, actor: dict | None = None, entity: str | None = None, entity_id: Any = None,
                      ip: str | None = None, meta: dict | None = None) -> None:
-        safe_meta = {k: v for k, v in (meta or {}).items() if k.lower() not in _FORBIDDEN_META_KEYS}
+        safe_meta = _bson_safe({k: v for k, v in (meta or {}).items() if k.lower() not in _FORBIDDEN_META_KEYS})
         try:
             await self.repos.audit.add(
                 {"actor_id": actor["_id"] if actor else None, "action": action, "entity": entity, "entity_id": entity_id,
@@ -69,6 +69,18 @@ class AuditService:
                 "created_at": e["created_at"],
             })
         return items, total
+
+
+def _bson_safe(value: Any) -> Any:
+    """BSON stores datetimes but not bare calendar dates: write those as ISO strings ("2026-11-16").
+    ObjectIds and datetimes are kept as they are, so existing audit entries keep the same types."""
+    if isinstance(value, date) and not isinstance(value, datetime):
+        return value.isoformat()
+    if isinstance(value, dict):
+        return {str(k): _bson_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_bson_safe(v) for v in value]
+    return value
 
 
 def changed_fields(before: dict, after: dict, fields: tuple[str, ...]) -> dict:
