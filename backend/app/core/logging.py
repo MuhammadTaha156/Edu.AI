@@ -25,8 +25,16 @@ def redact(text: str) -> str:
     return text
 
 
+#: The development email log writes verification and reset LINKS on purpose, so a developer can open them while no
+#: email provider exists. Only this logger is exempt. Settings refuse the log email backend in production, and
+#: passwords and JWTs are never put in these messages.
+UNREDACTED_LOGGERS = frozenset({"eduai.email"})
+
+
 class RedactingFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
+        if record.name in UNREDACTED_LOGGERS:
+            return True
         try:
             message = record.getMessage()
         except Exception:  # noqa: BLE001 - never break logging

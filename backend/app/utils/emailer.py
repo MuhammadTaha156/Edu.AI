@@ -33,6 +33,10 @@ class EmailMessage:
 
 
 class EmailBackend(ABC):
+    #: "log_only": messages are only written to the server log (development). "smtp": really delivered.
+    #: API responses report this so nothing claims an email was delivered when it was not.
+    mode: str = "log_only"
+
     @abstractmethod
     async def send(self, message: EmailMessage) -> None:
         """Deliver one message or raise."""
@@ -53,6 +57,8 @@ class LogEmailBackend(EmailBackend):
 
 
 class SmtpEmailBackend(EmailBackend):
+    mode = "smtp"
+
     async def send(self, message: EmailMessage) -> None:
         raise EmailDeliveryPending(
             "EMAIL_BACKEND=smtp is not implemented yet: the email provider (decision D-02) has not been chosen."

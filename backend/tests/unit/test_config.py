@@ -62,10 +62,10 @@ def test_weak_secret_is_tolerated_in_development_but_flagged(make_settings):
 
 def test_production_requires_strong_secret_real_email_and_no_demo(make_settings):
     with pytest.raises(ValueError) as info:
-        make_settings(APP_ENV="production", JWT_SECRET="short", EMAIL_BACKEND="log", DEMO_MODE="true")
+        make_settings(APP_ENV="production", JWT_SECRET="short", EMAIL_BACKEND="log", DEMO_MODE="true", BCRYPT_ROUNDS=4)
     text = str(info.value)
-    assert "JWT_SECRET" in text and "EMAIL_BACKEND=log" in text and "DEMO_MODE" in text
-    ok = make_settings(APP_ENV="production", EMAIL_BACKEND="smtp")
+    assert "JWT_SECRET" in text and "EMAIL_BACKEND=log" in text and "DEMO_MODE" in text and "BCRYPT_ROUNDS" in text
+    ok = make_settings(APP_ENV="production", EMAIL_BACKEND="smtp", BCRYPT_ROUNDS=12)
     assert ok.is_production
 
 

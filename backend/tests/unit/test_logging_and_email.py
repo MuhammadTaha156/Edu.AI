@@ -24,6 +24,18 @@ def test_redacts_bearer_tokens_and_password_pairs():
     assert "abc.def-123" not in out and "hunter2" not in out and "zzz" not in out
 
 
+def test_the_dev_email_log_keeps_its_link_through_the_real_handler_but_other_loggers_are_redacted(capsys):
+    """caplog sits before the redacting handler, so this goes through configure_logging's real handler."""
+    from app.core.logging import configure_logging
+
+    configure_logging("INFO")
+    logging.getLogger("eduai.email").info("link: http://localhost:5173/verify-email?token=abc123_DEF-456")
+    logging.getLogger("eduai.auth").info("leaked token=abc123_DEF-456 password=hunter22")
+    err = capsys.readouterr().err
+    assert "verify-email?token=abc123_DEF-456" in err  # the developer can use the link
+    assert "leaked token=***" in err and "hunter22" not in err  # everything else is still redacted
+
+
 def test_filter_redacts_formatted_log_records(caplog):
     logger = logging.getLogger("eduai.test-redaction")
     handler = logging.StreamHandler()

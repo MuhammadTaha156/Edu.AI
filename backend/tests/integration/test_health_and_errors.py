@@ -114,5 +114,5 @@ def test_unhandled_exception_returns_generic_500(client_factory):
 
 
 def test_docs_disabled_in_production(make_settings):
-    app = create_app(make_settings(APP_ENV="production", EMAIL_BACKEND="smtp"))
+    app = create_app(make_settings(APP_ENV="production", EMAIL_BACKEND="smtp", BCRYPT_ROUNDS=12))
     assert app.docs_url is None and app.openapi_url is None

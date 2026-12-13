@@ -61,7 +61,10 @@ class Settings(BaseSettings):
         default=5000, ge=100, le=60000, validation_alias=_alias("MONGO_SERVER_SELECTION_TIMEOUT_MS")
     )
 
-    # --- JWT (required; used from Phase 3)
+    # --- password hashing (bcrypt cost; tests lower it for speed, production requires 12+)
+    bcrypt_rounds: int = Field(default=12, ge=4, le=15, validation_alias=_alias("BCRYPT_ROUNDS"))
+
+    # --- JWT (required)
     jwt_secret: SecretStr = Field(validation_alias=_alias("JWT_SECRET", "SECRET_KEY"))
     jwt_expire_minutes: int = Field(default=60, ge=1, le=1440, validation_alias=_alias("JWT_EXPIRE_MINUTES"))
     jwt_issuer: str = Field(default="edu-ai", validation_alias=_alias("JWT_ISSUER"))
@@ -145,6 +148,8 @@ class Settings(BaseSettings):
                 problems.append("EMAIL_BACKEND=log is for development only and is not allowed in production")
             if self.demo_mode:
                 problems.append("DEMO_MODE must be false in production")
+            if self.bcrypt_rounds < 12:
+                problems.append("BCRYPT_ROUNDS must be at least 12 in production")
             if problems:
                 raise ValueError("; ".join(problems))
         return self

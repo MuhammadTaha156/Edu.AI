@@ -13,6 +13,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pymongo.errors import PyMongoError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 logger = logging.getLogger("eduai.errors")
@@ -35,12 +36,20 @@ _CODE_BY_STATUS = {
 class AppError(Exception):
     """Raise from services and routers to return a controlled error response."""
 
-    def __init__(self, status_code: int, code: str, message: str, details: list[Any] | None = None):
+    def __init__(
+        self,
+        status_code: int,
+        code: str,
+        message: str,
+        details: list[Any] | None = None,
+        headers: dict[str, str] | None = None,
+    ):
         super().__init__(message)
         self.status_code = status_code
         self.code = code
         self.message = message
         self.details = details or []
+        self.headers = headers
 
 
 def error_body(code: str, message: str, details: list[Any] | None = None) -> dict:
@@ -54,7 +63,7 @@ def _response(status_code: int, code: str, message: str, details: list[Any] | No
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def _app_error(_: Request, exc: AppError):
-        return _response(exc.status_code, exc.code, exc.message, exc.details)
+        return _response(exc.status_code, exc.code, exc.message, exc.details, headers=exc.headers)
 
     @app.exception_handler(StarletteHTTPException)
     async def _http_error(_: Request, exc: StarletteHTTPException):
@@ -73,6 +82,12 @@ def register_exception_handlers(app: FastAPI) -> None:
             for err in exc.errors()
         ]
         return _response(422, "VALIDATION_ERROR", "The request data is invalid.", details)
+
+    @app.exception_handler(PyMongoError)
+    async def _database_error(request: Request, exc: PyMongoError):
+        # Database trouble is reported as 503 (never as a success, never with driver details).
+        logger.error("Database error on %s %s: %s", request.method, request.url.path, type(exc).__name__)
+        return _response(503, "SERVICE_UNAVAILABLE", "The service is temporarily unavailable. Try again shortly.")
 
     @app.exception_handler(Exception)
     async def _unhandled(request: Request, exc: Exception):

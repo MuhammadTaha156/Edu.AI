@@ -46,6 +46,7 @@ class Database:
             settings.mongodb_uri.get_secret_value(),
             serverSelectionTimeoutMS=timeout_ms,
             appname="edu-ai-backend",
+            tz_aware=True,  # datetimes come back timezone-aware (UTC), so comparisons with our clock are safe
         )
         logger.info("MongoDB client created for database '%s' (no connection opened yet)", settings.db_name)
 
