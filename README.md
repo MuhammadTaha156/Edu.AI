@@ -1,0 +1,65 @@
+# Edu.AI
+
+AI-powered student performance prediction and academic analytics platform (university final year project).
+
+| Source of truth | File |
+|---|---|
+| Product requirements | `PRD.MD` |
+| Implementation plan (Revision 3) | `implementation_plan.md` |
+| UI/UX reference (Google Stitch export, read-only) | `design-preference/` |
+
+## Status
+
+Phase 1 (foundation) is in progress. Backend scaffold, configuration, log-only email module and tests exist.
+Machine-learning work is **pending**: scikit-learn and SHAP are blocked by Windows Smart App Control on the
+development machine (`docs/testing/environment_check.md`). Smart App Control is not to be disabled.
+
+## Layout
+
+```
+backend/    FastAPI application (app/), scripts/, tests/, requirements*.txt, .env.example
+frontend/   React + Vite application
+ml/         Offline ML workspace (pending)
+docs/       API notes, architecture, ML documents, test reports, user guide
+design-preference/   Stitch export (do not edit)
+```
+
+## Backend (Windows PowerShell, Python 3.14)
+
+```powershell
+cd backend
+# first time only
+python -m venv venv
+venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-dev.txt
+
+# configuration: copy .env.example to .env and fill it in. Never commit .env.
+venv\Scripts\python.exe scripts\check_config.py --ping     # validates config, prints no secrets
+
+# run the API
+venv\Scripts\python.exe -m uvicorn app.main:create_app --factory --port 8000
+# open http://localhost:8000/health
+
+# tests (never read .env, never contact Atlas)
+venv\Scripts\python.exe -m pytest
+```
+
+Settings are read from `backend/.env`. For now `backend/venv/.env` is also read as a fallback; move it to
+`backend/.env` when convenient (`backend/.env` wins when both exist).
+
+## Frontend
+
+```powershell
+cd frontend
+npm install
+npm run dev      # http://localhost:5173
+npm run lint
+npm run build
+```
+
+Copy `frontend/.env.example` to `frontend/.env.local` to set `VITE_API_BASE_URL`.
+
+## Rules
+
+- No secrets in Git. `.env` files are ignored; only `.env.example` files are committed.
+- Do not edit `PRD.MD` or `design-preference/`. Changes to `implementation_plan.md` need approval.
+- ML packages are in `backend/requirements-ml.txt` and are not part of the normal setup (pending).
