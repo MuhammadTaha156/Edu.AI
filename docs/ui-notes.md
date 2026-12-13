@@ -80,6 +80,16 @@ Settings tab card style in the export.
 | Settings | `/settings` | One card per settings group, each with its own Save and Discard. A live points total for the risk weights, the policy version as a chip, and an info notice for the prediction model. Teachers and students see a read-only summary. |
 | Multi-select | `CheckboxList` | Searchable checkbox list, used to assign teachers and subjects. An assigned item that is no longer active stays listed with a warning hint until it is removed. |
 
+## Phase 5 screens
+
+| Screen | Source | Differences from the export, and why |
+|---|---|---|
+| Student Directory | `edu.ai_student_directory` | Status and performance filters, Status column and Deactivate added (C-01). Add/Edit Student modal designed from existing form components (C-02). Avatars are initials; the export's photos are stock images. |
+| Student Profile | `edu.ai_student_profile` | CGPA and rank removed (D-06). The fourth KPI card shows the average assignment score. LMS indicator removed (K-02). Export Report and Log Intervention left out until Phases 13 and 12. ML Prediction Summary shows "pending" with no numbers; the export's "Demo Data" values are not reproduced. "Academic Risk Indicators" is renamed "Academic Indicators" because they are observed facts, not a risk level. An Academic History tab is added (FR-03). |
+| Attendance Management | `edu.ai_attendance_management` | Matches the layout. The KPI card says "Selected day" because any past date can be opened. Save stays disabled until every student is marked. Administrators see the same screen read-only. |
+| Assignments & Examinations | `edu.ai_assignments_examinations` | The pill tabs are the sidebar's Assignments and Examinations pages. "Upcoming" and "Scheduled" are not built (no exam scheduling in v1). Letter grades are replaced by the D-04 category badge. The grade-tier tiles are omitted, because no grade scale exists. Marks entry opens per assignment in a dialog instead of a fixed side panel. |
+| Log study hours card, Class Participation grid | design additions (D-03) | Built from Card, Select, Input, Badge and the table pattern. The participation rubric is shown as chips beside the grid. |
+
 ## Decisions applied that are still "Proposed default"
 
 D-10 (navigation matrix), D-12 (token source), D-13 (single name "Performance Analytics"), D-09 (Student ID shown as `STU-YYYY-NNNN` example only; the form

@@ -10,9 +10,9 @@ AI-powered student performance prediction and academic analytics platform (unive
 
 ## Status
 
-Phases 1 to 3 (foundation, UI shell, authentication and RBAC) are complete. Phase 4 (database design and academic management:
-departments, subjects, academic terms, classes, users and teachers, settings, audit log) is implemented and awaiting approval;
-see `docs/testing/phase4_report.md`.
+Phases 1 to 4 (foundation, UI shell, authentication and RBAC, database design and academic structure) are complete.
+Phase 5 (students, class rosters, attendance, assignments, examinations, academic history, study hours and participation)
+is implemented and awaiting approval; see `docs/testing/phase5_report.md`.
 Machine-learning work is **pending**: scikit-learn and SHAP are blocked by Windows Smart App Control on the
 development machine (`docs/testing/environment_check.md`). Smart App Control is not to be disabled.
 
@@ -58,10 +58,12 @@ venv\Scripts\python.exe scripts\create_admin.py --email you@institution.edu --na
 - There is no public admin or teacher registration. The first admin comes from `create_admin.py`; admins create teachers
   (and other admins) in the API, which returns a one-time temporary password that must be changed at first sign-in.
 - Students register with an existing Student ID **and** registered email, then verify through an emailed link plus their password.
-  Student records are created in Phase 5; until then a record must exist in the `students` collection for registration to match.
+  The student record must already exist (created in the Student Directory) for registration to match.
 - **Email (decision D-02) is log-only.** Verification and reset links are written to the backend log, nothing is delivered, and API
   responses report `"email_delivery": "log_only"`. A real provider is required before testing with real mailboxes or real users.
-- Real-MongoDB repository tests (throwaway database, dropped afterwards): `$env:EDUAI_RUN_MONGO_TESTS="1"; venv\Scripts\python.exe -m pytest tests/test_repository_contract.py tests/test_academic_contract.py`
+- Real-MongoDB repository tests (throwaway database, dropped afterwards): `$env:EDUAI_RUN_MONGO_TESTS="1"; venv\Scripts\python.exe -m pytest tests/test_repository_contract.py tests/test_academic_contract.py tests/test_records_contract.py`
+- Student records are created in the Student Directory (administrators, or teachers for their own classes). The Student ID is
+  generated; the student then registers with that ID and their registered email.
 
 ### Database schema (Phase 4)
 
