@@ -16,7 +16,7 @@ const STATUS_STYLE = {
  * Rendered only when the stub auth allows previews (npm run dev). Never shown in a production build.
  */
 export default function DevPreviewPanel({ collapsed }) {
-  const { role, previewSignIn } = useAuth()
+  const { role, previewSignIn, isPreview } = useAuth()
   const navigate = useNavigate()
   const health = useApiHealth()
   const status = STATUS_STYLE[health.status]
@@ -32,25 +32,29 @@ export default function DevPreviewPanel({ collapsed }) {
 
   return (
     <div className="space-y-space-xs py-1">
-      <div className="text-label-sm uppercase text-on-surface-variant">Dev preview (stub, not auth)</div>
-      <label className="sr-only" htmlFor="dev-role">
-        Preview role
-      </label>
-      <select
-        id="dev-role"
-        value={role ?? ''}
-        onChange={(e) => {
-          previewSignIn(e.target.value)
-          navigate('/dashboard')
-        }}
-        className="h-8 w-full rounded-lg border border-outline-variant bg-surface px-space-sm text-label-md text-on-surface"
-      >
-        {Object.values(ROLES).map((r) => (
-          <option key={r} value={r}>
-            {ROLE_LABELS[r]}
-          </option>
-        ))}
-      </select>
+      <div className="text-label-sm uppercase text-on-surface-variant">{isPreview ? 'Dev layout preview (not auth)' : 'Development'}</div>
+      {isPreview ? (
+        <>
+          <label className="sr-only" htmlFor="dev-role">
+            Preview role
+          </label>
+          <select
+            id="dev-role"
+            value={role ?? ''}
+            onChange={(e) => {
+              previewSignIn(e.target.value)
+              navigate('/dashboard')
+            }}
+            className="h-8 w-full rounded-lg border border-outline-variant bg-surface px-space-sm text-label-md text-on-surface"
+          >
+            {Object.values(ROLES).map((r) => (
+              <option key={r} value={r}>
+                {ROLE_LABELS[r]}
+              </option>
+            ))}
+          </select>
+        </>
+      ) : null}
       <div className="flex items-center gap-space-xs text-label-md text-on-surface-variant" aria-live="polite">
         <span aria-hidden="true" className={cn('h-2 w-2 rounded-full', status.dot)} />
         {status.text}

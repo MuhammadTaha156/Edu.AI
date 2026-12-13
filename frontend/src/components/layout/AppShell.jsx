@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { getNavItemsForRole } from '../../app/navigation'
 import { useAuth } from '../../hooks/useAuth'
-import DevPreviewPanel from './DevPreviewPanel'
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
+
+// Development tools panel. Null in production builds, where the module is not bundled at all.
+const DevPreviewPanel = import.meta.env.DEV ? lazy(() => import('./DevPreviewPanel')) : null
 
 const COLLAPSE_KEY = 'eduai.sidebarCollapsed'
 
@@ -21,7 +23,9 @@ function readCollapsed() {
  * Navigation items are filtered by the signed-in role (implementation_plan.md 8.3).
  */
 export default function AppShell() {
-  const { role, canPreview } = useAuth()
+  const auth = useAuth()
+  const { role } = auth
+  const canPreview = import.meta.env.DEV && Boolean(auth.canPreview) // read only in development builds
   const [collapsed, setCollapsed] = useState(readCollapsed)
   // The drawer closes when a nav link is clicked (Sidebar onCloseMobile) or the backdrop is pressed.
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -51,7 +55,13 @@ export default function AppShell() {
         onToggleCollapse={toggleCollapsed}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
-        footer={canPreview ? <DevPreviewPanel collapsed={collapsed} /> : null}
+        footer={
+          DevPreviewPanel && canPreview ? (
+            <Suspense fallback={null}>
+              <DevPreviewPanel collapsed={collapsed} />
+            </Suspense>
+          ) : null
+        }
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar onOpenMenu={() => setMobileOpen(true)} />

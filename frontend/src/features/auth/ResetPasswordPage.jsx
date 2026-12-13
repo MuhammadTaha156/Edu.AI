@@ -1,48 +1,76 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import * as authApi from '../../api/auth'
 import Button from '../../components/ui/Button'
 import Icon from '../../components/ui/Icon'
 import Notice from '../../components/ui/Notice'
 import PasswordInput from '../../components/ui/PasswordInput'
-import { AUTH_PREVIEW_NOTICE } from '../../lib/constants'
+import { fieldErrors, friendlyError } from '../../lib/errors'
 import AuthLayout from './AuthLayout'
 import PasswordRequirements from './PasswordRequirements'
 import { runValidators, validateConfirm, validateNewPassword } from './validation'
 
 /**
- * Reset password (PRD FR-01). Not in the Stitch export. The link carries ?token=..., which the
- * backend verifies in Phase 3. Without a token the page explains how to get a new link.
- * The same page serves the one-time setup link for admin-created teacher accounts.
+ * Reset password (PRD FR-01). Not in the Stitch export. The emailed link carries ?token=..., which the backend
+ * checks (single use, 30 minutes). Without a token the page explains how to get a new link.
  */
 export default function ResetPasswordPage() {
   const [params] = useSearchParams()
   const token = params.get('token')
   const [values, setValues] = useState({ password: '', confirm: '' })
   const [errors, setErrors] = useState({})
+  const [failure, setFailure] = useState(null)
+  const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
 
   const set = (field) => (event) => setValues((v) => ({ ...v, [field]: event.target.value }))
 
-  function onSubmit(event) {
+  async function onSubmit(event) {
     event.preventDefault()
     const { errors: found, valid } = runValidators({
       password: () => validateNewPassword(values.password),
       confirm: () => validateConfirm(values.password, values.confirm),
     })
     setErrors(found)
-    setDone(valid)
+    setFailure(null)
+    if (!valid) return
+    setBusy(true)
+    try {
+      await authApi.resetPassword({ token, newPassword: values.password })
+      setDone(true)
+    } catch (error) {
+      const mapped = fieldErrors(error, { new_password: 'password' })
+      if (Object.keys(mapped).length) setErrors(mapped)
+      else setFailure({ code: error.code, message: friendlyError(error) })
+    } finally {
+      setBusy(false)
+    }
   }
 
-  if (!token) {
+  if (!token || failure?.code === 'INVALID_TOKEN') {
     return (
       <AuthLayout>
         <div className="space-y-space-md">
           <h2 className="text-headline-sm text-on-surface">This link is not valid</h2>
           <Notice tone="warning">
-            The reset link is missing or incomplete. Request a new one and use the link from the latest email.
+            The reset link is missing, already used, or has expired. Request a new one and use the link from the latest email.
           </Notice>
           <Button as={Link} to="/forgot-password" fullWidth>
             Request a new link
+          </Button>
+        </div>
+      </AuthLayout>
+    )
+  }
+
+  if (done) {
+    return (
+      <AuthLayout>
+        <div className="space-y-space-md" aria-live="polite">
+          <h2 className="text-headline-sm text-on-surface">Password changed</h2>
+          <Notice tone="success">Your password has been changed and you have been signed out everywhere. Sign in with the new password.</Notice>
+          <Button as={Link} to="/login" fullWidth>
+            Go to sign in
           </Button>
         </div>
       </AuthLayout>
@@ -65,28 +93,15 @@ export default function ResetPasswordPage() {
         </div>
 
         <div className="space-y-space-xs">
-          <PasswordInput
-            label="New password"
-            autoComplete="new-password"
-            value={values.password}
-            onChange={set('password')}
-            error={errors.password}
-          />
+          <PasswordInput label="New password" autoComplete="new-password" value={values.password} onChange={set('password')} error={errors.password} />
           <PasswordRequirements password={values.password} />
         </div>
-        <PasswordInput
-          label="Confirm new password"
-          autoComplete="new-password"
-          value={values.confirm}
-          onChange={set('confirm')}
-          error={errors.confirm}
-        />
+        <PasswordInput label="Confirm new password" autoComplete="new-password" value={values.confirm} onChange={set('confirm')} error={errors.confirm} />
 
-        <Button type="submit" fullWidth>
+        {failure ? <Notice tone="error">{failure.message}</Notice> : null}
+        <Button type="submit" fullWidth loading={busy}>
           Save new password
         </Button>
-
-        {done ? <Notice tone="info">{AUTH_PREVIEW_NOTICE} Your password has not been changed.</Notice> : null}
       </form>
     </AuthLayout>
   )

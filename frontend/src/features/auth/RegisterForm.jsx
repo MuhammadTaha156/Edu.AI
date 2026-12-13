@@ -1,25 +1,34 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import * as authApi from '../../api/auth'
 import Button from '../../components/ui/Button'
+import Icon from '../../components/ui/Icon'
 import Input from '../../components/ui/Input'
 import Notice from '../../components/ui/Notice'
 import PasswordInput from '../../components/ui/PasswordInput'
-import { AUTH_PREVIEW_NOTICE } from '../../lib/constants'
+import { fieldErrors, friendlyError } from '../../lib/errors'
+import EmailDeliveryNotice from './EmailDeliveryNotice'
 import PasswordRequirements from './PasswordRequirements'
 import { runValidators, validateConfirm, validateEmail, validateNewPassword, validateStudentId } from './validation'
 
 /**
  * Student registration (approved decision D-01): Student ID + registered email + password.
- * The Stitch screen offered Full Name and a Student/Teacher selector; both are removed because the name
- * comes from the existing student record and teacher accounts are created by an administrator.
+ * The Stitch screen offered Full Name and a Student/Teacher selector; both are removed because the name comes from
+ * the existing student record and teacher accounts are created by an administrator.
+ *
+ * The server answers identically whether or not the details match a record, so the "check your email" screen is
+ * deliberately worded as conditional. It never says the details were correct or that an email was sent.
  */
 export default function RegisterForm() {
   const [values, setValues] = useState({ studentId: '', email: '', password: '', confirm: '' })
   const [errors, setErrors] = useState({})
-  const [submitted, setSubmitted] = useState(false)
+  const [failure, setFailure] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [done, setDone] = useState(null)
 
   const set = (field) => (event) => setValues((v) => ({ ...v, [field]: event.target.value }))
 
-  function onSubmit(event) {
+  async function onSubmit(event) {
     event.preventDefault()
     const { errors: found, valid } = runValidators({
       studentId: () => validateStudentId(values.studentId),
@@ -28,7 +37,40 @@ export default function RegisterForm() {
       confirm: () => validateConfirm(values.password, values.confirm),
     })
     setErrors(found)
-    setSubmitted(valid)
+    setFailure('')
+    if (!valid) return
+    setBusy(true)
+    try {
+      const response = await authApi.register({ studentCode: values.studentId.trim(), email: values.email.trim(), password: values.password })
+      setDone(response)
+    } catch (error) {
+      const mapped = fieldErrors(error, { student_code: 'studentId' })
+      if (Object.keys(mapped).length) setErrors(mapped)
+      else setFailure(friendlyError(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (done) {
+    return (
+      <div className="space-y-space-md" aria-live="polite">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-fixed text-primary">
+          <Icon name="mail" size={24} />
+        </span>
+        <h2 className="text-headline-sm text-on-surface">Check your email</h2>
+        <p className="text-body-md text-on-surface-variant">{done.message}</p>
+        <p className="text-body-sm text-on-surface-variant">
+          If your Student ID and registered email match a record, the link works once and expires in 24 hours. Open it
+          and enter the password you just chose to activate your account. If nothing arrives, check the details and
+          register again.
+        </p>
+        <EmailDeliveryNotice delivery={done.email_delivery} />
+        <Button as={Link} to="/login" variant="secondary" fullWidth>
+          Back to sign in
+        </Button>
+      </div>
+    )
   }
 
   return (
@@ -80,12 +122,11 @@ export default function RegisterForm() {
       />
 
       <Notice tone="info">Teacher and administrator accounts are created by an administrator. They cannot register here.</Notice>
+      {failure ? <Notice tone="error">{failure}</Notice> : null}
 
-      <Button type="submit" fullWidth>
+      <Button type="submit" fullWidth loading={busy}>
         Create Account
       </Button>
-
-      {submitted ? <Notice tone="info">{AUTH_PREVIEW_NOTICE}</Notice> : null}
     </form>
   )
 }

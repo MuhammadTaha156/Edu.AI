@@ -3,6 +3,7 @@ import { useAuth } from '../../hooks/useAuth'
 import Icon from '../ui/Icon'
 import IconButton from '../ui/IconButton'
 import Tooltip from '../ui/Tooltip'
+import { useToast } from '../ui/useToast'
 import Breadcrumbs from './Breadcrumbs'
 import UserMenu from './UserMenu'
 
@@ -17,8 +18,9 @@ import UserMenu from './UserMenu'
  */
 export default function Topbar({ onOpenMenu }) {
   const matches = useMatches()
-  const { user, signOut } = useAuth()
+  const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const toast = useToast()
   const handle = [...matches].reverse().find((m) => m.handle?.title)?.handle
   const title = typeof handle?.title === 'function' ? handle.title(user?.role) : (handle?.title ?? 'Edu.AI')
 
@@ -56,9 +58,16 @@ export default function Topbar({ onOpenMenu }) {
         {user ? (
           <UserMenu
             user={user}
-            onSignOut={() => {
-              signOut()
+            onSignOut={async () => {
+              const { serverRevoked } = await logout()
               navigate('/login', { replace: true })
+              if (!serverRevoked) {
+                toast.push({
+                  title: 'Signed out on this device',
+                  message: 'The server could not confirm the sign-out. Your session ends on its own within an hour.',
+                  tone: 'info',
+                })
+              }
             }}
           />
         ) : null}

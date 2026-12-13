@@ -28,6 +28,3 @@ export const RISK_LEVEL_VARIANT = Object.freeze({
   Low: 'success',
 })
 
-/** Shown wherever a form is a static preview and no backend call is made yet. */
-export const AUTH_PREVIEW_NOTICE =
-  'This form is a static preview. Sign-in, registration and password reset are connected to the backend in Phase 3.'

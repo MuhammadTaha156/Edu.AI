@@ -1,71 +1,129 @@
-import { useCallback, useMemo, useState } from 'react'
-import { ROLES } from '../../lib/constants'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import * as authApi from '../../api/auth'
+import { setTokenProvider, setUnauthorizedHandler } from '../../api/client'
+import { clearToken, getToken, isRemembered, setToken } from '../../api/tokenStore'
 import { AuthContext } from './authContext'
+import { clearPreviewRole, isValidPreviewRole, readPreviewRole, writePreviewRole } from './devPreview'
+import { toUser } from './toUser'
 
 /**
- * STUB, Phase 2 only. This is NOT authentication.
+ * Real authentication state (Phase 3).
  *
- * It exists so the layout, navigation and route guards can be built and reviewed for all three roles.
- * - Development builds (npm run dev) can pick a preview role from the sign-in page, the sidebar panel,
- *   or the URL (?as=admin|teacher|student). The choice lives in sessionStorage.
- * - Production builds can never become "signed in": isAuthenticated is always false, so every protected
- *   route redirects to the sign-in page.
- * Phase 3 replaces this provider with real JWT sign-in (implementation_plan.md Phase 3, section 6.5).
+ * status: 'loading'      a stored token is being checked with GET /auth/me
+ *         'authenticated'
+ *         'anonymous'
+ *         'unavailable'  the server could not be reached while checking; the token is kept so retry can work
+ *
+ * The role shown here comes from the server (/auth/me), never from the token. The server decides access on
+ * every request; this state only decides what the interface shows.
  */
-const STORAGE_KEY = 'eduai.devPreviewRole'
-const VALID_ROLES = Object.values(ROLES)
-const PREVIEW_ENABLED = import.meta.env.DEV
+const initialState = () => ({ status: getToken() ? 'loading' : 'anonymous', user: null, expired: false })
 
-function readInitialRole() {
-  if (!PREVIEW_ENABLED) return null
-  try {
-    const fromUrl = new URLSearchParams(window.location.search).get('as')
-    if (VALID_ROLES.includes(fromUrl)) {
-      sessionStorage.setItem(STORAGE_KEY, fromUrl)
-      return fromUrl
-    }
-    const stored = sessionStorage.getItem(STORAGE_KEY)
-    return VALID_ROLES.includes(stored) ? stored : null
-  } catch {
-    return null
-  }
-}
+export default function AuthProvider({ children }) {
+  const [state, setState] = useState(initialState)
+  // Development-only layout preview (see devPreview.js). Always null in production builds.
+  const [previewRole, setPreviewRole] = useState(readPreviewRole)
 
-export default function AuthProvider({ children, initialRole }) {
-  const [role, setRole] = useState(() => (initialRole !== undefined ? initialRole : readInitialRole()))
-
-  const previewSignIn = useCallback((nextRole) => {
-    if (!PREVIEW_ENABLED && initialRole === undefined) return
-    if (!VALID_ROLES.includes(nextRole)) return
-    try {
-      sessionStorage.setItem(STORAGE_KEY, nextRole)
-    } catch {
-      /* storage unavailable: keep the role in memory only */
-    }
-    setRole(nextRole)
-  }, [initialRole])
-
-  const signOut = useCallback(() => {
-    try {
-      sessionStorage.removeItem(STORAGE_KEY)
-    } catch {
-      /* ignore */
-    }
-    setRole(null)
+  const loadCurrentUser = useCallback(() => {
+    return authApi
+      .getMe()
+      .then((me) => setState({ status: 'authenticated', user: toUser(me), expired: false }))
+      .catch((error) => {
+        if (error.status === 401) {
+          clearToken()
+          setState({ status: 'anonymous', user: null, expired: true })
+        } else {
+          setState((s) => ({ ...s, status: 'unavailable' }))
+        }
+      })
   }, [])
 
-  const value = useMemo(
-    () => ({
-      isStub: true,
-      canPreview: PREVIEW_ENABLED,
-      isAuthenticated: role !== null,
-      role,
-      user: role ? { fullName: 'Preview user', role } : null,
-      previewSignIn,
-      signOut,
-    }),
-    [role, previewSignIn, signOut],
+  useEffect(() => {
+    setTokenProvider(getToken)
+    setUnauthorizedHandler(() => {
+      // A request that carried a token was refused: the session ended (expired, revoked, signed out elsewhere).
+      if (getToken()) {
+        clearToken()
+        setState({ status: 'anonymous', user: null, expired: true })
+      }
+    })
+    if (getToken()) loadCurrentUser()
+    return () => {
+      setUnauthorizedHandler(null)
+      setTokenProvider(null)
+    }
+  }, [loadCurrentUser])
+
+  const login = useCallback(async ({ email, password, remember = false }) => {
+    const data = await authApi.login({ email, password })
+    setToken(data.access_token, { remember })
+    const user = toUser(data.user)
+    setState({ status: 'authenticated', user, expired: false })
+    return user
+  }, [])
+
+  /** Ends the session here and asks the server to revoke the token. Returns { serverRevoked }. */
+  const logout = useCallback(async () => {
+    let serverRevoked = true
+    if (getToken()) {
+      try {
+        await authApi.logout()
+      } catch {
+        serverRevoked = false // the token stays valid on the server until it expires (at most 60 minutes)
+      }
+    }
+    clearToken()
+    clearPreviewRole()
+    setPreviewRole(null)
+    setState({ status: 'anonymous', user: null, expired: false })
+    return { serverRevoked }
+  }, [])
+
+  const refreshUser = useCallback(() => loadCurrentUser(), [loadCurrentUser])
+
+  /** After a password change the server returns a new token; the old one no longer works. */
+  const applyNewToken = useCallback(
+    async (accessToken) => {
+      setToken(accessToken, { remember: isRemembered() })
+      await loadCurrentUser()
+    },
+    [loadCurrentUser],
   )
+
+  const dismissExpired = useCallback(() => setState((s) => ({ ...s, expired: false })), [])
+
+  const value = useMemo(() => {
+    let user = state.user
+    let preview = false
+    if (import.meta.env.DEV && !user && previewRole) {
+      user = { fullName: 'Preview user', role: previewRole, mustChangePassword: false, isPreview: true }
+      preview = true
+    }
+    const base = {
+      status: user ? 'authenticated' : state.status,
+      isLoading: !user && state.status === 'loading',
+      isAuthenticated: Boolean(user),
+      user,
+      role: user?.role ?? null,
+      sessionExpired: state.expired,
+      dismissExpired,
+      login,
+      logout,
+      refreshUser,
+      applyNewToken,
+    }
+    if (import.meta.env.DEV) {
+      // Present only in development builds; production bundles contain no preview API.
+      base.canPreview = true
+      base.isPreview = preview
+      base.previewSignIn = (role) => {
+        if (!isValidPreviewRole(role)) return
+        writePreviewRole(role)
+        setPreviewRole(role)
+      }
+    }
+    return base
+  }, [state, previewRole, dismissExpired, login, logout, refreshUser, applyNewToken])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
