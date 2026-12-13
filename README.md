@@ -43,8 +43,23 @@ venv\Scripts\python.exe -m uvicorn app.main:create_app --factory --port 8000
 venv\Scripts\python.exe -m pytest
 ```
 
-Settings are read from `backend/.env`. For now `backend/venv/.env` is also read as a fallback; move it to
-`backend/.env` when convenient (`backend/.env` wins when both exist).
+Settings are read from `backend/.env` (`backend/venv/.env` is still read as a legacy fallback).
+
+### Authentication setup (Phase 3)
+
+```powershell
+cd backend
+venv\Scripts\python.exe scripts\create_indexes.py                                   # idempotent; indexes only
+venv\Scripts\python.exe scripts\create_admin.py --email you@institution.edu --name "Your Name"   # hidden password prompt
+```
+
+- There is no public admin or teacher registration. The first admin comes from `create_admin.py`; admins create teachers
+  (and other admins) in the API, which returns a one-time temporary password that must be changed at first sign-in.
+- Students register with an existing Student ID **and** registered email, then verify through an emailed link plus their password.
+  Student records are created in Phase 5; until then a record must exist in the `students` collection for registration to match.
+- **Email (decision D-02) is log-only.** Verification and reset links are written to the backend log, nothing is delivered, and API
+  responses report `"email_delivery": "log_only"`. A real provider is required before testing with real mailboxes or real users.
+- Real-MongoDB repository tests (throwaway database, dropped afterwards): `$env:EDUAI_RUN_MONGO_TESTS="1"; venv\Scripts\python.exe -m pytest tests/test_repository_contract.py`
 
 ## Frontend
 
@@ -53,7 +68,9 @@ cd frontend
 npm install
 npm run dev      # http://localhost:5173
 npm run lint
+npm run test
 npm run build
+npm run verify:bundle   # proves no development-only preview code is in dist/
 ```
 
 Copy `frontend/.env.example` to `frontend/.env.local` to set `VITE_API_BASE_URL`.
