@@ -10,8 +10,6 @@ JWT_LEEWAY_SECONDS = 30
 
 # One-time tokens (random, stored only as SHA-256 hashes)
 RESET_TOKEN_MINUTES = 30
-VERIFICATION_TOKEN_HOURS = 24
-VERIFICATION_MAX_ATTEMPTS = 5  # wrong passwords on the verification page before the token is voided
 TEMP_PASSWORD_DAYS = 7  # admin-issued temporary passwords expire
 
 # Login throttle
@@ -24,9 +22,11 @@ RATE_REGISTER_IP = (10, 3600)
 RATE_REGISTER_CODE = (5, 3600)
 RATE_FORGOT_IP = (10, 3600)
 RATE_FORGOT_EMAIL = (3, 3600)
-RATE_VERIFY_IP = (20, 3600)
 RATE_RESET_IP = (20, 3600)
 
 ROLES = ("admin", "teacher", "student")
+# pending_verification: no longer a waiting-for-email state. Registration passes through it for a moment (created,
+# then linked, then activated); an account is left in it only if a registration was interrupted, or by the earlier
+# email-verification flow. Registering again completes such an account.
 ACCOUNT_STATUSES = ("active", "pending_verification", "inactive")
 ADMIN_CREATABLE_ROLES = ("teacher", "admin")

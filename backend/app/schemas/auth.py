@@ -18,7 +18,8 @@ StudentCode = Annotated[
 
 
 class RegisterRequest(EmailField):
-    """Student self-registration (D-01). There is deliberately no `role` field: extra fields are rejected."""
+    """Student self-registration (D-01). There is deliberately no `role` field: extra fields are rejected.
+    The password confirmation is checked in the form; only one password is sent."""
 
     student_code: StudentCode
     password: PlainPassword
@@ -32,13 +33,6 @@ class RegisterRequest(EmailField):
     @classmethod
     def _policy(cls, v: str) -> str:
         return check_new_password(v)
-
-
-class VerifyEmailRequest(StrictModel):
-    """The password is required as well as the emailed token. See AuthService.verify_email for why."""
-
-    token: OneTimeToken
-    password: PlainPassword
 
 
 class LoginRequest(EmailField):
@@ -72,6 +66,10 @@ class ChangePasswordRequest(StrictModel):
 class ProfileUpdateRequest(StrictModel):
     full_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=100)] | None = None
     phone: Annotated[str, StringConstraints(strip_whitespace=True, max_length=32, pattern=r"^[0-9+()\-\s]*$")] | None = None
+
+
+class RegisterResponse(BaseModel):
+    message: str
 
 
 class GenericMessage(BaseModel):

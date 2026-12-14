@@ -2,11 +2,12 @@
 
 Security rules implemented here:
 - Passwords: bcrypt only. Never logged, never returned.
-- Registration (D-01): the Student ID AND the registered email must match one active, unlinked student record.
-  The response is identical for every outcome. A verification link goes only to the email on the student record.
-- Email verification also requires the password chosen at registration. Student ID and email are not secrets, so
-  without this an attacker could register with a victim's details, and the victim clicking the emailed link would
-  activate the account with the attacker's password.
+- Registration (D-01): the Student ID AND the registered email must match one active student record that has no
+  account yet. The account is created, linked and activated at once, with no email verification (owner decision,
+  December 2026). Every failure returns the same generic message; the reason goes only to the audit log.
+  Trade-off accepted by that decision: a Student ID and an email address are not secrets, so someone who knows both
+  can register before the real student. The real student then cannot register and must ask an administrator, who
+  can deactivate the account and unlink the record. Rate limits per IP and per Student ID still apply.
 - Access tokens: HS256, validated in the order of section 6.5. Revocation lookup failure fails closed (503).
 - Session invalidation: password change, reset, role change, deactivation and "sign out everywhere" set
   users.tokens_valid_after.
@@ -35,14 +36,16 @@ from app.core.security import (
 )
 from app.repositories.base import DuplicateKeyError
 from app.repositories.container import Repositories
-from app.utils.email_templates import password_reset_email, verification_email
+from app.utils.email_templates import password_reset_email
 from app.utils.emailer import EmailBackend, EmailDeliveryPending
 
 logger = logging.getLogger("eduai.auth")
 
 GENERIC_LOGIN_FAILURE = "Invalid email or password, or too many attempts. Try again later."
-GENERIC_REGISTER_MESSAGE = (
-    "If the details match a student record, a verification link will be sent to the registered email address."
+REGISTER_SUCCESS_MESSAGE = "Registration successful! You can now sign in."
+GENERIC_REGISTER_FAILURE = (
+    "We could not register an account with these details. Check your Student ID and registered email address, "
+    "or contact your administrator if you already have an account."
 )
 GENERIC_FORGOT_MESSAGE = "If an account exists for that email address, a password reset link will be sent to it."
 
@@ -125,106 +128,79 @@ class AuthService:
             not_before_epoch=valid_after_epoch(user),
         )
 
-    # ------------------------------------------------------------------ registration (D-01)
+    # ------------------------------------------------------------------ registration (D-01, no email verification)
+    async def _registration_failed(self, reason: str, ip: str, entity_id: Any = None) -> AppError:
+        # The reason is recorded in the audit log only; the caller always sees the same message.
+        await self.audit("register.failed", entity="user", entity_id=entity_id, ip=ip, meta={"reason": reason})
+        return AppError(400, "REGISTRATION_FAILED", GENERIC_REGISTER_FAILURE)
+
     async def register_student(self, *, student_code: str, email: str, password: str, ip: str) -> dict:
+        """Create and activate a student account at once, linked to the matching student record.
+
+        The Student ID and the email must match the same ACTIVE student record that has no account yet. Every failure
+        (unknown ID, email of another record, inactive record, already registered, lost race) gives the same answer.
+        The account is created as `pending_verification` (the existing transitional status), linked to the record with
+        a conditional write, then activated with another conditional write, so two concurrent registrations cannot both
+        succeed and a half-finished registration never leaves an active, unlinked account.
+        """
         self._rate("register_ip", ip)
         self._rate("register_code", student_code)
 
-        # Hash first and always: the work done must not reveal whether the details matched a student record.
+        # Hash first and always, so the time taken does not reveal whether the details matched a student record.
         password_hash = hash_password(password, self.settings.bcrypt_rounds)
 
         student = await self.repos.students.find_for_registration(student_code, email)
-        outcome = "no_match"
-        if student is not None:
-            existing = await self.repos.users.get_by_email(email)
-            now = self.clock()
-            token = new_one_time_token()
-            verification = {
-                "token_hash": hash_one_time_token(token),
-                "expires_at": now + timedelta(hours=policy.VERIFICATION_TOKEN_HOURS),
-                "sent_at": now,
-                "student_id": student["_id"],
-                "attempts": 0,
-            }
-            full_name = student.get("full_name") or email.split("@")[0]
-            try:
-                if existing is None:
-                    await self.repos.users.create(
-                        {
-                            "full_name": full_name,
-                            "email": email,
-                            "password_hash": password_hash,
-                            "role": "student",
-                            "account_status": "pending_verification",
-                            "must_change_password": False,
-                            "tokens_valid_after": None,
-                            "failed_login_count": 0,
-                            "email_verification": verification,
-                            "created_at": now,
-                            "updated_at": now,
-                        }
-                    )
-                    outcome = "created"
-                elif existing["role"] == "student" and existing["account_status"] == "pending_verification":
-                    # A repeat registration replaces the password and sends a fresh link; the old link stops working.
-                    await self.repos.users.update(
-                        existing["_id"],
-                        set_fields={"password_hash": password_hash, "email_verification": verification, "updated_at": now},
-                    )
-                    outcome = "resent"
-            except DuplicateKeyError:
-                outcome = "no_match"  # lost a race with a concurrent registration; the other request sends the link
-            if outcome in ("created", "resent"):
-                await self._send(
-                    verification_email(
-                        to=email, full_name=full_name, frontend_url=self.settings.frontend_url, token=token,
-                        hours=policy.VERIFICATION_TOKEN_HOURS,
-                    )
-                )
-        await self.audit(f"register.{outcome}", entity="user", ip=ip)
-        return {"message": GENERIC_REGISTER_MESSAGE, "email_delivery": self.email.mode}
+        if student is None:
+            raise await self._registration_failed("no_match", ip)
 
-    async def verify_email(self, *, token: str, password: str, ip: str) -> None:
-        self._rate("verify_ip", ip)
-        token_hash = hash_one_time_token(token)
-        user = await self.repos.users.get_by_verification_token_hash(token_hash)
-        if user is None:
-            dummy_password_check(password, self.settings.bcrypt_rounds)
-            raise invalid_link()
-
+        existing = await self.repos.users.get_by_email(email)
         now = self.clock()
-        verification = user.get("email_verification") or {}
-        expires_at = as_utc(verification.get("expires_at"))
-        if user["role"] != "student" or user["account_status"] != "pending_verification" or not expires_at or expires_at <= now:
-            raise invalid_link()
-
-        if not verify_password(password, user["password_hash"]):
-            attempts = int(verification.get("attempts", 0)) + 1
-            if attempts >= policy.VERIFICATION_MAX_ATTEMPTS:
-                await self.repos.users.update(user["_id"], set_fields={"updated_at": now}, unset_fields=["email_verification"])
+        try:
+            if existing is None:
+                user = await self.repos.users.create(
+                    {
+                        "full_name": student.get("full_name") or email.split("@")[0],
+                        "email": email,
+                        "password_hash": password_hash,
+                        "role": "student",
+                        "account_status": "pending_verification",
+                        "must_change_password": False,
+                        "tokens_valid_after": None,
+                        "failed_login_count": 0,
+                        "created_at": now,
+                        "updated_at": now,
+                    }
+                )
+            elif existing["role"] == "student" and existing["account_status"] == "pending_verification":
+                # An unfinished registration (including one from the earlier email-verification flow): it was never
+                # activated or linked, so whoever proves the same Student ID and email now completes it.
+                await self.repos.users.update(
+                    existing["_id"],
+                    set_fields={"password_hash": password_hash, "failed_login_count": 0, "updated_at": now},
+                    unset_fields=["email_verification", "locked_until"],
+                    where={"account_status": "pending_verification"},
+                )
+                user = existing
             else:
-                await self.repos.users.update(user["_id"], set_fields={"email_verification.attempts": attempts})
-            await self.audit("verify.wrong_password", entity="user", entity_id=user["_id"], ip=ip)
-            raise AppError(400, "WRONG_PASSWORD", "That is not the password used when registering.")
+                raise await self._registration_failed("account_exists", ip, existing["_id"])
+        except DuplicateKeyError:
+            raise await self._registration_failed("duplicate_email", ip) from None
 
-        student_id = verification.get("student_id")
-        linked = await self.repos.students.link_user(student_id, user["_id"]) if student_id else False
-        if not linked:
-            # The student record was linked to someone else, changed or removed since registration.
-            await self.repos.users.update(user["_id"], unset_fields=["email_verification"])
-            await self.audit("verify.link_failed", entity="user", entity_id=user["_id"], ip=ip)
-            raise invalid_link()
-
+        if not await self.repos.students.link_user(student["_id"], user["_id"]):
+            # Another registration linked this record first.
+            raise await self._registration_failed("already_linked", ip, user["_id"])
         activated = await self.repos.users.update(
             user["_id"],
             set_fields={"account_status": "active", "updated_at": now},
             unset_fields=["email_verification"],
-            where={"account_status": "pending_verification", "email_verification.token_hash": token_hash},
+            where={"account_status": "pending_verification"},
         )
         if not activated:
-            await self.repos.students.unlink_user(student_id, user["_id"])
-            raise invalid_link()
-        await self.audit("user.email_verified", actor_id=user["_id"], entity="user", entity_id=user["_id"], ip=ip)
+            await self.repos.students.unlink_user(student["_id"], user["_id"])
+            raise await self._registration_failed("activation_failed", ip, user["_id"])
+        await self.audit("register.created", actor_id=user["_id"], entity="user", entity_id=user["_id"], ip=ip,
+                         meta={"student_id": student["_id"], "student_code": student["student_code"]})
+        return {"message": REGISTER_SUCCESS_MESSAGE}
 
     # ------------------------------------------------------------------ login / logout
     async def login(self, *, email: str, password: str, ip: str) -> tuple[IssuedToken, dict]:
@@ -256,7 +232,9 @@ class AuthService:
 
         # Correct password from here on, so naming the account state does not help an attacker.
         if user["account_status"] == "pending_verification":
-            raise AppError(403, "EMAIL_NOT_VERIFIED", "Verify your email address first using the link we sent you.")
+            # Only an interrupted registration (or one from the earlier email-verification flow) is left in this state.
+            raise AppError(403, "REGISTRATION_INCOMPLETE",
+                           "Your registration was not completed. Register again with your Student ID and registered email.")
         if user["account_status"] != "active":
             await self.audit("login.failed", entity="user", entity_id=user["_id"], ip=ip, meta={"reason": "inactive"})
             raise AppError(403, "ACCOUNT_INACTIVE", "This account is not active. Contact your administrator.")

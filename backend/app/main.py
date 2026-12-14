@@ -46,7 +46,6 @@ def build_limiters(clock: Clock) -> dict[str, RateLimiter]:
         "register_code": RateLimiter("register_code", *policy.RATE_REGISTER_CODE, clock),
         "forgot_ip": RateLimiter("forgot_ip", *policy.RATE_FORGOT_IP, clock),
         "forgot_email": RateLimiter("forgot_email", *policy.RATE_FORGOT_EMAIL, clock),
-        "verify_ip": RateLimiter("verify_ip", *policy.RATE_VERIFY_IP, clock),
         "reset_ip": RateLimiter("reset_ip", *policy.RATE_RESET_IP, clock),
     }
 

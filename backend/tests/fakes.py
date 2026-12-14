@@ -82,9 +82,6 @@ class MemoryUsersRepository(UsersRepository):
     async def get_by_reset_token_hash(self, token_hash: str) -> dict | None:
         return next((copy.deepcopy(d) for d in self.docs.values() if _get_path(d, "password_reset.token_hash") == token_hash), None)
 
-    async def get_by_verification_token_hash(self, token_hash: str) -> dict | None:
-        return next((copy.deepcopy(d) for d in self.docs.values() if _get_path(d, "email_verification.token_hash") == token_hash), None)
-
     async def update(self, user_id, set_fields=None, unset_fields: Iterable[str] = (), where=None) -> bool:
         oid = _oid(user_id)
         doc = self.docs.get(oid) if oid else None

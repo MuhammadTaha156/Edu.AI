@@ -17,9 +17,9 @@ from app.schemas.auth import (
     LoginRequest,
     ProfileUpdateRequest,
     RegisterRequest,
+    RegisterResponse,
     ResetPasswordRequest,
     TokenResponse,
-    VerifyEmailRequest,
 )
 from app.schemas.user import LoginResponse, MeOut
 from app.services.auth_service import AuthService
@@ -38,18 +38,15 @@ async def _me(auth: AuthService, user: dict) -> MeOut:
     return out
 
 
-@router.post("/register", response_model=GenericMessage, status_code=202)
+@router.post("/register", response_model=RegisterResponse, status_code=201)
 async def register(body: RegisterRequest, request: Request, auth: Auth):
-    """Student self-registration. The response is the same whether or not the details matched a student record."""
+    """Student self-registration: creates and activates the account at once (no email verification).
+
+    201 when the Student ID and email match one active student record without an account. Every other case answers
+    400 REGISTRATION_FAILED with the same message, so the response does not say which check failed."""
     return await auth.register_student(
         student_code=body.student_code, email=body.email, password=body.password, ip=client_ip(request)
     )
-
-
-@router.post("/verify-email", status_code=204)
-async def verify_email(body: VerifyEmailRequest, request: Request, auth: Auth):
-    await auth.verify_email(token=body.token, password=body.password, ip=client_ip(request))
-    return Response(status_code=204)
 
 
 @router.post("/login", response_model=LoginResponse)

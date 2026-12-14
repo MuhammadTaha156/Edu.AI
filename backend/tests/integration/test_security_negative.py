@@ -158,8 +158,9 @@ def test_passwords_tokens_and_secrets_never_appear_in_logs(ctx, caplog):
     caplog.set_level(logging.DEBUG)
     ctx.add_student("STU-2025-0101", "student@example.test")
     ctx.make_user(email=EMAIL, role="teacher")
-    ctx.client.post("/api/v1/auth/register", json={"student_code": "STU-2025-0101", "email": "student@example.test", "password": "L0gTestPass1"})
-    verification_token = ctx.email.last_token()
+    assert ctx.client.post("/api/v1/auth/register", json={"student_code": "STU-2025-0101", "email": "student@example.test",
+                                                           "password": "L0gTestPass1"}).status_code == 201
+    ctx.login("student@example.test", "L0gTestPass1")
     jwt_token = ctx.token_for(EMAIL)
     ctx.login(EMAIL, "Wr0ngPassword9")
     ctx.client.post("/api/v1/auth/forgot-password", json={"email": EMAIL})
@@ -168,7 +169,7 @@ def test_passwords_tokens_and_secrets_never_appear_in_logs(ctx, caplog):
     ctx.client.post("/api/v1/auth/logout", headers=ctx.bearer(jwt_token))
     ctx.client.get(ME, headers=ctx.bearer("garbage.token.value"))
     text = caplog.text
-    for secret in (GOOD_PASSWORD, "L0gTestPass1", "Wr0ngPassword9", "L0gTestNew2", verification_token, reset_token, jwt_token,
+    for secret in (GOOD_PASSWORD, "L0gTestPass1", "Wr0ngPassword9", "L0gTestNew2", reset_token, jwt_token,
                    ctx.settings.jwt_secret.get_secret_value(), "test-password"):
         assert secret not in text, "a secret appeared in the logs"
 
@@ -185,8 +186,11 @@ def test_the_development_log_email_backend_does_write_links_but_never_passwords_
     app = create_app(settings, repos=repos, email=LogEmailBackend("no-reply@eduai.local"), clock=FakeClock())
     caplog.set_level(logging.INFO)
     with TestClient(app) as client:
-        client.post("/api/v1/auth/register", json={"student_code": "STU-2025-0101", "email": "student@example.test", "password": "L0gTestPass1"})
-    assert "/verify-email?token=" in caplog.text and "nothing is sent" in caplog.text
+        assert client.post("/api/v1/auth/register", json={"student_code": "STU-2025-0101", "email": "student@example.test",
+                                                          "password": "L0gTestPass1"}).status_code == 201
+        assert "/verify-email" not in caplog.text and "nothing is sent" not in caplog.text  # registration sends no email
+        client.post("/api/v1/auth/forgot-password", json={"email": "student@example.test"})
+    assert "/reset-password?token=" in caplog.text and "nothing is sent" in caplog.text
     assert "L0gTestPass1" not in caplog.text
 
 

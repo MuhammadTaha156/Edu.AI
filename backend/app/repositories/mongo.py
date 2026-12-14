@@ -51,9 +51,6 @@ class MongoUsersRepository(UsersRepository):
     async def get_by_reset_token_hash(self, token_hash: str) -> dict | None:
         return await self._c.find_one({"password_reset.token_hash": token_hash})
 
-    async def get_by_verification_token_hash(self, token_hash: str) -> dict | None:
-        return await self._c.find_one({"email_verification.token_hash": token_hash})
-
     async def update(self, user_id, set_fields=None, unset_fields: Iterable[str] = (), where=None) -> bool:
         oid = to_object_id(user_id)
         if oid is None:

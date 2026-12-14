@@ -267,9 +267,7 @@ def test_a_student_created_here_can_register_and_link_their_account(ctx):
     w = world(ctx)
     s = new_student(ctx, w, name="Reg Ister", email="reg@student.test")
     r = ctx.client.post(f"{API}/auth/register", json={"student_code": s["student_code"], "email": "reg@student.test", "password": "Sup3rSecret1"})
-    assert r.status_code == 202
-    token = ctx.email.last_token()
-    assert ctx.client.post(f"{API}/auth/verify-email", json={"token": token, "password": "Sup3rSecret1"}).status_code == 204
+    assert r.status_code == 201  # active at once, no email verification
     login = ok(ctx.client.post(f"{API}/auth/login", json={"email": "reg@student.test", "password": "Sup3rSecret1"}))
     me = ok(ctx.client.get(f"{API}/students/me", headers=ctx.bearer(login["access_token"])))
     assert me["id"] == s["id"] and me["account_linked"] is True

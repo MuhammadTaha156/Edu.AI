@@ -34,8 +34,6 @@ class UsersRepository(ABC):
     @abstractmethod
     async def get_by_reset_token_hash(self, token_hash: str) -> dict | None: ...
 
-    @abstractmethod
-    async def get_by_verification_token_hash(self, token_hash: str) -> dict | None: ...
 
     @abstractmethod
     async def update(

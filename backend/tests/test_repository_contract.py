@@ -128,10 +128,9 @@ async def test_update_where_is_compare_and_set(backend):
 async def test_token_hash_lookups(backend):
     users = backend.repos.users
     a = await users.create(user_doc("a@example.test", password_reset={"token_hash": "r1"}))
-    b = await users.create(user_doc("b@example.test", email_verification={"token_hash": "v1"}))
+    await users.create(user_doc("b@example.test", password_reset={"token_hash": "r2"}))
     assert (await users.get_by_reset_token_hash("r1"))["_id"] == a["_id"]
-    assert (await users.get_by_verification_token_hash("v1"))["_id"] == b["_id"]
-    assert await users.get_by_reset_token_hash("nope") is None and await users.get_by_verification_token_hash("r1") is None
+    assert await users.get_by_reset_token_hash("nope") is None
 
 
 async def test_failed_login_counter_is_incremented_atomically(backend):
