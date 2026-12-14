@@ -29,14 +29,13 @@ export async function updateProfile({ fullName, phone }) {
   return data
 }
 
-/** Student self-registration. The response is the same whether or not the details matched a record. */
+/**
+ * Student self-registration. Success (201) means the account is active now and the student can sign in.
+ * Any mismatch answers 400 REGISTRATION_FAILED with one generic message (no detail about which check failed).
+ */
 export async function register({ studentCode, email, password }) {
   const { data } = await apiClient.post(`${base}/register`, { student_code: studentCode, email, password })
-  return data // { message, email_delivery: 'log_only' | 'smtp' }
-}
-
-export async function verifyEmail({ token, password }) {
-  await apiClient.post(`${base}/verify-email`, { token, password })
+  return data // { message }
 }
 
 export async function forgotPassword({ email }) {

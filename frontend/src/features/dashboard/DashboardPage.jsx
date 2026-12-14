@@ -27,7 +27,7 @@ export default function DashboardPage() {
         <div className="space-y-space-lg">
           <Card>
             <EmptyState icon="inbox" title="No student record is linked to your account"
-              description="Your dashboard fills in once your account is linked to your student record (register with your Student ID and verify your email)." />
+              description="Your dashboard fills in once your account is linked to your student record (register with your Student ID and registered email)." />
           </Card>
         </div>
       )

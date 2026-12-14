@@ -5,7 +5,6 @@ import Skeleton from '../components/ui/Skeleton'
 import AuthPage from '../features/auth/AuthPage'
 import ForgotPasswordPage from '../features/auth/ForgotPasswordPage'
 import ResetPasswordPage from '../features/auth/ResetPasswordPage'
-import VerifyEmailPage from '../features/auth/VerifyEmailPage'
 import NotFoundPage from '../features/shared/NotFoundPage'
 import PlaceholderPage from '../features/shared/PlaceholderPage'
 import RouteErrorPage from '../features/shared/RouteErrorPage'
@@ -71,8 +70,7 @@ export const routes = [
       { path: '/forgot-password', element: <ForgotPasswordPage /> },
     ],
   },
-  // Reached from emailed links, so they work whether or not someone is signed in on this browser.
-  { path: '/verify-email', element: <VerifyEmailPage />, errorElement: <RouteErrorPage /> },
+  // Reached from the emailed reset link, so it works whether or not someone is signed in on this browser.
   { path: '/reset-password', element: <ResetPasswordPage />, errorElement: <RouteErrorPage /> },
   {
     errorElement: <RouteErrorPage />,

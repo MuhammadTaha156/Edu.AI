@@ -1,30 +1,29 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import * as authApi from '../../api/auth'
 import Button from '../../components/ui/Button'
-import Icon from '../../components/ui/Icon'
 import Input from '../../components/ui/Input'
 import Notice from '../../components/ui/Notice'
 import PasswordInput from '../../components/ui/PasswordInput'
 import { fieldErrors, friendlyError } from '../../lib/errors'
-import EmailDeliveryNotice from './EmailDeliveryNotice'
 import PasswordRequirements from './PasswordRequirements'
 import { runValidators, validateConfirm, validateEmail, validateNewPassword, validateStudentId } from './validation'
 
 /**
- * Student registration (approved decision D-01): Student ID + registered email + password.
+ * Student registration (decision D-01): Student ID + registered email + password + confirmation.
  * The Stitch screen offered Full Name and a Student/Teacher selector; both are removed because the name comes from
  * the existing student record and teacher accounts are created by an administrator.
  *
- * The server answers identically whether or not the details match a record, so the "check your email" screen is
- * deliberately worded as conditional. It never says the details were correct or that an email was sent.
+ * There is no email verification: when the server accepts the details the account is active at once, so the form
+ * goes straight to Sign In with the success message and the email filled in. A refusal shows the server's generic
+ * message, which does not say which detail was wrong.
  */
 export default function RegisterForm() {
+  const navigate = useNavigate()
   const [values, setValues] = useState({ studentId: '', email: '', password: '', confirm: '' })
   const [errors, setErrors] = useState({})
   const [failure, setFailure] = useState('')
   const [busy, setBusy] = useState(false)
-  const [done, setDone] = useState(null)
 
   const set = (field) => (event) => setValues((v) => ({ ...v, [field]: event.target.value }))
 
@@ -40,37 +39,17 @@ export default function RegisterForm() {
     setFailure('')
     if (!valid) return
     setBusy(true)
+    let response
     try {
-      const response = await authApi.register({ studentCode: values.studentId.trim(), email: values.email.trim(), password: values.password })
-      setDone(response)
+      response = await authApi.register({ studentCode: values.studentId.trim(), email: values.email.trim(), password: values.password })
     } catch (error) {
       const mapped = fieldErrors(error, { student_code: 'studentId' })
       if (Object.keys(mapped).length) setErrors(mapped)
       else setFailure(friendlyError(error))
-    } finally {
       setBusy(false)
+      return
     }
-  }
-
-  if (done) {
-    return (
-      <div className="space-y-space-md" aria-live="polite">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-fixed text-primary">
-          <Icon name="mail" size={24} />
-        </span>
-        <h2 className="text-headline-sm text-on-surface">Check your email</h2>
-        <p className="text-body-md text-on-surface-variant">{done.message}</p>
-        <p className="text-body-sm text-on-surface-variant">
-          If your Student ID and registered email match a record, the link works once and expires in 24 hours. Open it
-          and enter the password you just chose to activate your account. If nothing arrives, check the details and
-          register again.
-        </p>
-        <EmailDeliveryNotice delivery={done.email_delivery} />
-        <Button as={Link} to="/login" variant="secondary" fullWidth>
-          Back to sign in
-        </Button>
-      </div>
-    )
+    navigate('/login', { replace: true, state: { registered: { message: response.message, email: values.email.trim().toLowerCase() } } })
   }
 
   return (
@@ -80,7 +59,7 @@ export default function RegisterForm() {
           Create a student account
         </h2>
         <p className="text-body-sm text-on-surface-variant">
-          Use the Student ID and email your institution has on record. You will receive a verification link at that email.
+          Use the Student ID and email your institution has on record. Your account is ready to use as soon as you register.
         </p>
       </div>
 

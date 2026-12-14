@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import Button from '../../components/ui/Button'
 import Checkbox from '../../components/ui/Checkbox'
 import Input from '../../components/ui/Input'
@@ -14,14 +14,16 @@ const DevPreviewLogin = import.meta.env.DEV ? lazy(() => import('./dev/DevPrevie
 
 /** What to tell the user for the sign-in failures the backend distinguishes (only after a correct password). */
 const SPECIAL = {
-  EMAIL_NOT_VERIFIED: { tone: 'warning', title: 'Verify your email first' },
+  REGISTRATION_INCOMPLETE: { tone: 'warning', title: 'Registration not completed' },
   ACCOUNT_INACTIVE: { tone: 'error', title: 'Account not active' },
   TEMPORARY_PASSWORD_EXPIRED: { tone: 'warning', title: 'Temporary password expired' },
 }
 
 export default function SignInForm() {
   const { login, sessionExpired, dismissExpired } = useAuth()
-  const [values, setValues] = useState({ email: '', password: '', remember: false })
+  // Set by RegisterForm after a successful registration: show the message and fill in the email.
+  const registered = useLocation().state?.registered ?? null
+  const [values, setValues] = useState({ email: registered?.email ?? '', password: '', remember: false })
   const [errors, setErrors] = useState({})
   const [failure, setFailure] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -60,6 +62,8 @@ export default function SignInForm() {
         </h2>
         <p className="text-body-sm text-on-surface-variant">Enter your institutional credentials to access your dashboard.</p>
       </div>
+
+      {registered && !failure ? <Notice tone="success">{registered.message}</Notice> : null}
 
       {sessionExpired ? (
         <Notice tone="warning" title="Your session has ended">
@@ -103,10 +107,10 @@ export default function SignInForm() {
       {failure ? (
         <Notice tone={special?.tone ?? 'error'} title={special?.title}>
           {failure.message}
-          {failure.code === 'EMAIL_NOT_VERIFIED' ? (
+          {failure.code === 'REGISTRATION_INCOMPLETE' ? (
             <>
               {' '}
-              Lost the link? <Link to="/register" className="text-primary underline">Register again</Link> to get a new one.
+              <Link to="/register" className="text-primary underline">Register again</Link>
             </>
           ) : null}
         </Notice>

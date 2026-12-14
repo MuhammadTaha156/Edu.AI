@@ -103,14 +103,15 @@ describe('sign in', () => {
     expect(screen.getByRole('button', { name: 'Sign In' })).toBeEnabled()
   })
 
-  it('explains an unverified account and links to registration', async () => {
-    authApi.login.mockRejectedValue(apiError(403, 'EMAIL_NOT_VERIFIED', 'Verify your email address first using the link we sent you.'))
+  it('explains an interrupted registration and links to registration', async () => {
+    authApi.login.mockRejectedValue(apiError(403, 'REGISTRATION_INCOMPLETE', 'Your registration was not completed. Register again with your Student ID and registered email.'))
     renderApp('/login')
     await userEvent.type(await screen.findByLabelText('Email'), 'student@institution.edu')
     await userEvent.type(screen.getByLabelText('Password'), GOOD)
     await userEvent.click(screen.getByRole('button', { name: 'Sign In' }))
-    expect(await screen.findByText('Verify your email first')).toBeInTheDocument()
+    expect(await screen.findByText('Registration not completed')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Register again' })).toHaveAttribute('href', '/register')
+    expect(document.body.textContent).not.toMatch(/verify your email|link we sent/i)
   })
 
   it.each([
@@ -179,34 +180,56 @@ describe('student registration', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Create Account' }))
   }
 
+  const SUCCESS = 'Registration successful! You can now sign in.'
+
   it('sends exactly the three fields the server accepts, with no role', async () => {
-    authApi.register.mockResolvedValue({ message: 'If the details match a student record, a verification link will be sent to the registered email address.', email_delivery: 'smtp' })
+    authApi.register.mockResolvedValue({ message: SUCCESS })
     await submitValid()
-    await screen.findByRole('heading', { name: 'Check your email' })
+    await screen.findByText(SUCCESS)
     expect(authApi.register).toHaveBeenCalledWith({ studentCode: 'STU-2025-0101', email: 'student@institution.edu', password: GOOD })
   })
 
-  it('shows the server wording, conditional, and never claims an email was sent or the details were right', async () => {
-    authApi.register.mockResolvedValue({ message: 'If the details match a student record, a verification link will be sent to the registered email address.', email_delivery: 'smtp' })
-    await submitValid()
-    await screen.findByRole('heading', { name: 'Check your email' })
-    expect(screen.getByText(/If the details match a student record/)).toBeInTheDocument()
+  it('goes straight to Sign In with the success message and the email filled in, with no email step', async () => {
+    authApi.register.mockResolvedValue({ message: SUCCESS })
+    const { router } = renderApp('/register')
+    await screen.findByLabelText('Student ID')
+    await type('Student ID', ' STU-2025-0101 ')
+    await type('Registered email', 'Student@Institution.edu')
+    await type('Password', GOOD)
+    await type('Confirm password', GOOD)
+    await userEvent.click(screen.getByRole('button', { name: 'Create Account' }))
+    expect(await screen.findByText(SUCCESS)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/login')
+    expect(screen.getByLabelText('Email')).toHaveValue('student@institution.edu')
+    expect(screen.getByLabelText('Password')).toHaveValue('')
     const text = document.body.textContent
-    expect(text).not.toMatch(/has been sent|was sent|we sent you|account created|registered successfully/i)
+    expect(text).not.toMatch(/check your email|verification link|verify your|email delivery is not connected|has been sent|was sent/i)
   })
 
-  it('warns plainly that nothing was delivered when the server uses the log-only email provider', async () => {
-    authApi.register.mockResolvedValue({ message: 'If the details match a student record, a verification link will be sent to the registered email address.', email_delivery: 'log_only' })
+  it('the registered student can sign in from there', async () => {
+    authApi.register.mockResolvedValue({ message: SUCCESS })
+    authApi.login.mockResolvedValue({ access_token: 'live', token_type: 'bearer', expires_in: 3600, user: meFixture({ role: 'student', email: 'student@institution.edu' }) })
+    authApi.getMe.mockResolvedValue(meFixture({ role: 'student', email: 'student@institution.edu' }))
     await submitValid()
-    expect(await screen.findByText('Email delivery is not connected yet')).toBeInTheDocument()
-    expect(screen.getByText(/no email has been delivered/i)).toBeInTheDocument()
+    await screen.findByText(SUCCESS)
+    await type('Password', GOOD)
+    await userEvent.click(screen.getByRole('button', { name: 'Sign In' }))
+    await vi.waitFor(() => expect(authApi.login).toHaveBeenCalledWith(expect.objectContaining({ email: 'student@institution.edu', password: GOOD })))
   })
 
-  it('does not show the log-only warning when email is really delivered', async () => {
-    authApi.register.mockResolvedValue({ message: 'If the details match...', email_delivery: 'smtp' })
+  it('shows the generic refusal and stays on the form', async () => {
+    const generic = 'We could not register an account with these details. Check your Student ID and registered email address, or contact your administrator if you already have an account.'
+    authApi.register.mockRejectedValue(apiError(400, 'REGISTRATION_FAILED', generic))
     await submitValid()
-    await screen.findByRole('heading', { name: 'Check your email' })
-    expect(screen.queryByText('Email delivery is not connected yet')).not.toBeInTheDocument()
+    expect(await screen.findByText(generic)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Create Account' })).toBeEnabled()
+    expect(screen.getByLabelText('Student ID')).toHaveValue(' STU-2025-0101 ')
+    expect(screen.queryByText(SUCCESS)).not.toBeInTheDocument()
+  })
+
+  it('accepts institution-style Student IDs such as F23-0224', () => {
+    expect(validateStudentId('F23-0224')).toBe('')
   })
 
   it('maps server validation errors to the right fields', async () => {
@@ -223,46 +246,11 @@ describe('student registration', () => {
   })
 })
 
-// ----------------------------------------------------------------------------- verify email
-describe('verify email', () => {
-  it('explains a missing or unusable link', async () => {
-    renderApp('/verify-email')
-    expect(await screen.findByRole('heading', { name: 'This link is not valid' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Register again' })).toHaveAttribute('href', '/register')
-  })
-
-  it('requires the password before calling the server', async () => {
+// ----------------------------------------------------------------------------- the removed verify-email page
+describe('email verification is no longer part of registration', () => {
+  it('the old /verify-email address shows "Page not found"', async () => {
     renderApp(`/verify-email?token=${TOKEN}`)
-    await userEvent.click(await screen.findByRole('button', { name: 'Verify account' }))
-    expect(await screen.findByText('Enter the password you chose when you registered.')).toBeInTheDocument()
-    expect(authApi.verifyEmail).not.toHaveBeenCalled()
-  })
-
-  it('sends the token and the password, then confirms and offers sign-in', async () => {
-    authApi.verifyEmail.mockResolvedValue()
-    renderApp(`/verify-email?token=${TOKEN}`)
-    await type('Password', GOOD)
-    await userEvent.click(await screen.findByRole('button', { name: 'Verify account' }))
-    expect(await screen.findByRole('heading', { name: 'Account verified' })).toBeInTheDocument()
-    expect(authApi.verifyEmail).toHaveBeenCalledWith({ token: TOKEN, password: GOOD })
-    expect(screen.getByRole('link', { name: 'Go to sign in' })).toHaveAttribute('href', '/login')
-  })
-
-  it('keeps the form open with an inline message for a wrong password', async () => {
-    authApi.verifyEmail.mockRejectedValue(apiError(400, 'WRONG_PASSWORD', 'That is not the password used when registering.'))
-    renderApp(`/verify-email?token=${TOKEN}`)
-    await type('Password', 'Wrong1pass')
-    await userEvent.click(await screen.findByRole('button', { name: 'Verify account' }))
-    expect(await screen.findByText('That is not the password used when registering.')).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Account verified' })).not.toBeInTheDocument()
-  })
-
-  it('switches to the invalid-link screen when the server rejects the token', async () => {
-    authApi.verifyEmail.mockRejectedValue(apiError(400, 'INVALID_TOKEN', 'This link is invalid or has expired.'))
-    renderApp(`/verify-email?token=${TOKEN}`)
-    await type('Password', GOOD)
-    await userEvent.click(await screen.findByRole('button', { name: 'Verify account' }))
-    expect(await screen.findByRole('heading', { name: 'This link is not valid' })).toBeInTheDocument()
+    expect(await screen.findByText('Page not found')).toBeInTheDocument()
   })
 })
 

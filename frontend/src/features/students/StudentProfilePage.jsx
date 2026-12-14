@@ -135,7 +135,7 @@ export default function StudentProfilePage() {
       <Card>
         <EmptyState icon={missing ? 'inbox' : 'error'}
           title={missing ? (studentId === 'me' ? 'No student record is linked to your account' : 'Student not found') : 'Could not load the profile'}
-          description={missing ? (studentId === 'me' ? 'Your record is linked when you register with your Student ID and verify your email.' : 'It may not exist, or it belongs to a class you do not teach.') : friendlyError(profile.error)}
+          description={missing ? (studentId === 'me' ? 'Your record is linked when you register with your Student ID and registered email.' : 'It may not exist, or it belongs to a class you do not teach.') : friendlyError(profile.error)}
           action={isStaff ? <Button as={Link} to="/students" variant="secondary">Back to students</Button> : null} />
       </Card>
     )
